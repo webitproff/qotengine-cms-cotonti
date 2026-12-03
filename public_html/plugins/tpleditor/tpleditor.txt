@@ -1,0 +1,12 @@
+plugins/tpleditor/
+├── tpleditor.setup.php
+├── tpleditor.tools.php
+├── tpleditor.ajax.php
+├── inc/
+│   └── tpleditor.functions.php
+├── tpl/
+│   ├── tpleditor.tools.tpl
+│   └── tpleditor.editor.tpl
+└── lang/
+    ├── tpleditor.ru.lang.php
+    └── tpleditor.en.lang.php

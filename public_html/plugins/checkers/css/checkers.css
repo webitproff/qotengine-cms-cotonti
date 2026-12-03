@@ -1,0 +1,80 @@
+/**
+ * File: plugins/checkers/css/checkers.css
+ */
+#checkers-game {
+  --ck-cell: clamp(36px, 5vw, 56px);
+}
+.ck-board-wrap { width: max-content; max-width: 100%; margin: 0 auto; }
+.ck-board {
+  display: grid;
+  grid-template-columns: repeat(8, var(--ck-cell));
+  grid-template-rows: repeat(8, var(--ck-cell));
+  border: 3px solid #3e2723;
+  border-radius: 6px;
+  box-shadow: 0 8px 28px #0002;
+  overflow: hidden;
+}
+.ck-cell {
+  width: var(--ck-cell);
+  height: var(--ck-cell);
+  position: relative;
+  border: 0;
+  padding: 0;
+  cursor: default;
+}
+.ck-cell.light { background: #f0d9b5; }
+.ck-cell.dark { background: #b58863; cursor: pointer; }
+.ck-cell.dark:hover { filter: brightness(1.08); }
+.ck-cell.selected { outline: 3px solid #ffeb3b; outline-offset: -3px; z-index: 1; }
+.ck-cell.hint { box-shadow: inset 0 0 0 3px #4caf50; }
+.ck-piece {
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  margin: 14% auto;
+  box-shadow: inset 0 2px 4px #fff6, 0 2px 4px #0005;
+  pointer-events: none;
+}
+.ck-piece.white { background: radial-gradient(circle at 35% 30%, #fff, #d7d7d7 55%, #aaa); }
+.ck-piece.black { background: radial-gradient(circle at 35% 30%, #555, #222 55%, #111); }
+.ck-piece.king::after {
+  content: '♛';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: calc(var(--ck-cell) * 0.4);
+  color: #ffc107;
+  text-shadow: 0 1px 2px #0008;
+}
+.ck-swatch {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 1px solid #0003;
+}
+.ck-swatch.ck-white { background: #eee; }
+.ck-swatch.ck-black { background: #222; }
+.ck-swatch.ck-king { background: #222; box-shadow: inset 0 0 0 3px #ffc107; }
+.checkers-toast {
+  position: fixed; z-index: 1080; right: 1.25rem; bottom: 1.25rem;
+  max-width: min(400px, calc(100vw - 2rem));
+  padding: .85rem 1.1rem; border-radius: .85rem;
+  background: #172b3a; color: #fff; opacity: 0;
+  transform: translateY(10px); transition: .2s; pointer-events: none;
+}
+.checkers-toast.show { opacity: 1; transform: none; }
+.checkers-toast.success { background: #176b4a; }
+.checkers-toast.danger { background: #a52d36; }
+.ck-board-msg {
+  z-index: 5; opacity: 0; transform: translateY(6px); transition: .2s;
+  pointer-events: none; max-width: 90%;
+}
+.ck-board-msg.show { opacity: 1; transform: none; }
+.ck-board-msg span {
+  display: inline-block; padding: .4rem .75rem; border-radius: .5rem;
+  background: #34495e; color: #fff; font-weight: 600; font-size: .85rem;
+  box-shadow: 0 6px 18px #0003;
+}

@@ -1,0 +1,3870 @@
+/* ============================================
+   ВЫНЕСЕННЫЕ СТИЛИ ПРОЕКТА COTONTI CMF
+   Файл: themes/index36/css/header.last.css
+   ============================================ */
+:root {
+  --h00-size-mobile:2.5rem;
+  --h0-size-mobile:2rem;
+  --h1-size-mobile:1.625rem;
+  --h2-size-mobile:1.375rem;
+  --h3-size-mobile:1.125rem;
+  --h00-size:3rem;
+  --h0-size:2.5rem;
+  --h1-size:2rem;
+  --h2-size:1.5rem;
+  --h3-size:1.25rem;
+  --h4-size:1rem;
+  --h5-size:.875rem;
+  --h6-size:.75rem;
+  --font-size-small:.75rem;
+  --bs-border-radius: 1.575rem;
+}
+/* ============================================
+   ТЕМЫ: переменные для тёмной и светлой схем
+   ============================================ */
+
+/* Тёмная тема (по умолчанию). Переменные задаются для :root и при атрибуте data-bs-theme="dark" */
+:root,
+[data-bs-theme="dark"] {
+  /* Основной цвет фона всей страницы */
+  --bg-primary: #16191d;
+  /* Вторичный фон (используется в сайдбаре, карточках) */
+  --bg-secondary: #1b1e22;
+  /* Третичный фон (более светлый оттенок для контраста) */
+  --bg-tertiary: #212529;
+  /* Фон полей ввода */
+  --bg-input: #2c3037;
+  /* Основной цвет текста */
+  --text-primary: #e9ecef;
+  /* Вторичный (менее яркий) текст */
+  --text-secondary: #adb5bd;
+  /* Приглушённый текст (подписи, неактивные элементы) */
+  --text-muted: #6c757d;
+  /* Цвет границ элементов */
+  --border-color: #373b41;
+  /* Акцентный цвет (зелёный) */
+  --accent: rgb(185, 214, 255);
+  /* Дополнительный акцентный цвет (hot) */
+  --accent-light: #ff5100;
+  /* Фон шапки */
+  --header-bg: #16191d;
+  /* Тень для элементов */
+  --shadow: 0 2px 8px rgba(0,0,0,0.4);
+  /* Фон "чипсов" (кнопок-фильтров) */
+  --chip-bg: #2c3037;
+  /* Активный чипс */
+  --chip-active: #137C54;
+  /* Фон сайдбара */
+  --sidebar-bg: #1b1e22;
+  /* Фон карточек (калькулятор, блог) */
+  --card-bg: #212529;
+  /* Фон футера */
+  --footer-bg: #16191d;
+  /* Цвет фона при наведении на кнопки/элементы */
+  --button-hover: #2a2e35;
+  /* Цвет UI-ссылок (навигация, меню, списки) — близок к основному тексту */
+  --link-color: #e9ecef;
+  /* Цвет текстовых ссылок (внутри статей, описаний) — контрастный акцент */
+  --link-color-text: #8ab4f8;
+  /* Цвет ссылок при наведении (все темы) */
+  --link-hover: #ff5100;
+  /* Ширина боковой панели */
+  --sidebar-width: 300px;
+}
+
+/* Светлая тема: переменные переопределяются при data-bs-theme="light" */
+[data-bs-theme="light"] {
+  /* Фон всей страницы */
+  --bg-primary: #e9eef5;
+  /* Вторичный фон (карточки, сайдбар) */
+  --bg-secondary: #ffffff;
+  /* Третичный фон (мягкие блоки) */
+  --bg-tertiary: #f1f3f5;
+  /* Фон полей ввода */
+  --bg-input: #ffffff;
+  /* Основной цвет текста */
+  --text-primary: #212529;
+  /* Вторичный текст */
+  --text-secondary: #495057;
+  /* Приглушённый текст */
+  --text-muted: #868e96;
+  /* Цвет границ */
+  --border-color: #dee2e6;
+  /* Акцент () */
+  --accent: #315284;
+  /* Дополнительный акцент  */
+  --accent-light: #ff5100;
+  /* Фон шапки */
+  --header-bg: #ffffff;
+  /* Тень элементов */
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  /* Фон чипсов */
+  --chip-bg: #e9ecef;
+  /* Активный чипс */
+  --chip-active: #137C54;
+  /* Фон сайдбара */
+  --sidebar-bg: #f8f9fa;
+  /* Фон карточек */
+  --card-bg: #ffffff;
+  /* Фон футера */
+  --footer-bg: #e9ecef;
+  /* Фон при наведении на кнопки/элементы */
+  --button-hover: #dee2e6;
+  /* Цвет UI-ссылок (навигация, меню, списки) — близок к основному тексту */
+  --link-color: #212529;
+  /* Цвет текстовых ссылок (внутри статей, описаний) — контрастный акцент */
+  --link-color-text: #0d6efd;
+  /* Цвет ссылок при наведении (все темы) */
+  --link-hover: #ff5100;
+}
+
+/* Скрываем сайдбар, если установлен атрибут data-sidebar-hidden */
+/* ============================================
+   ПЛАВНОЕ ОТКРЫТИЕ/ЗАКРЫТИЕ САЙДБАРА (десктоп)
+   ============================================ */
+@media (min-width: 1025px) {
+  .sidebar {
+    transition:
+      margin-left 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity     0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: margin-left, opacity;
+  }
+
+  html[data-sidebar-hidden] .sidebar {
+    margin-left: calc(var(--sidebar-width) * -1);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Отключение анимации при инициализации и ресайзе */
+html.no-transition .sidebar {
+  transition: none !important;
+}
+/* ============================================
+   БАЗОВЫЕ СТИЛИ
+   ============================================ */
+
+/* Применяем сброс отступов и box-sizing для всех элементов */
+* {
+  /* Убираем внешние отступы */
+  margin: 0;
+  /* Убираем внутренние отступы */
+  padding: 0;
+  /* Размеры включают границы и отступы */
+  box-sizing: border-box;
+}
+
+/* Основные настройки body */
+body {
+  /* Системный шрифт */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Фон из переменной */
+  background: var(--bg-primary);
+  /* Цвет текста из переменной */
+  color: var(--text-primary);
+  /* Плавная смена темы */
+  transition: background 0.3s, color 0.3s;
+  /* Flex-контейнер для вертикального расположения */
+  display: flex;
+  /* Элементы идут сверху вниз: хедер, layout, футер */
+  flex-direction: column;
+  /* Минимальная высота на весь экран */
+  min-height: 100vh;
+  /* Занимает всю ширину окна */
+  width: 100%;
+}
+
+/* Стили для ссылок */
+a {
+  /* Цвет UI-ссылки из переменной */
+  color: var(--link-color);
+  /* Убираем подчёркивание */
+  text-decoration: none;
+}
+
+/* Ссылка при наведении — общий оранжевый акцент для всех тем */
+a:hover {
+  /* Цвет при наведении */
+  color: var(--link-hover);
+  /* Убираем подчёркивание */
+  text-decoration: none;
+}
+
+/* Ссылки внутри основного контента (тексты, статьи, описания) —
+   используют отдельный, более контрастный цвет */
+/* .main-content a {
+  color: var(--link-color-text);
+} */
+
+/* Ссылки в основном контенте при наведении */
+/* .main-content a:hover {
+  color: var(--link-hover);
+} */
+.text-small {
+  font-size: var(--font-size-small,12px) !important;
+}
+.small, small {
+  font-size: .85em;
+}
+/* ============================================
+   ШАПКА (header)
+   ============================================ */
+
+/* Основной контейнер шапки */
+.header {
+  /* Фон шапки */
+  background: var(--header-bg);
+  /* Нижняя граница */
+  border-bottom: 1px solid var(--border-color);
+  /* Прилипает к верху при прокрутке.
+     position: relative здесь нельзя — стёрло бы sticky.
+     Мега-меню позиционируется через .header { position: sticky } как containing block,
+     это работает в современных браузерах. */
+  position: sticky;
+  /* Приклеивается к верхнему краю */
+  top: 0;
+  /* Выше сайдбара, чтобы гамбургер был поверх */
+  z-index: 1100;
+  /* Фиксированная высота */
+  height: 56px;
+  /* Flex-контейнер для содержимого */
+  display: flex;
+  /* Вертикальное центрирование */
+  align-items: center;
+  /* space-between убран: он центрировал nav и заставлял его съезжать
+     при росте логотипа. Раскладка — [logo][nav][actions], при этом
+     .header-left занимает всё свободное место и при переполнении
+     сжимается, обрезая текст логотипа. */
+  /* Расстояние между зонами */
+  gap: 1rem;
+  /* Отступы по бокам */
+  padding: 0 1.5rem;
+  /* Тень */
+  box-shadow: var(--shadow);
+  /* На всю ширину */
+  width: 100%;
+  /* Не шире окна браузера */
+  max-width: 100vw;
+}
+
+/* Левая часть шапки (гамбургер + логотип) */
+.header-left {
+  /* Flex для расположения в строку */
+  display: flex;
+  /* Вертикальное центрирование */
+  align-items: center;
+  /* Расстояние между гамбургером и логотипом */
+  gap: 1rem;
+  /* Занимает всё свободное место в шапке (flex-basis: 0 — размер
+     не привязан к контенту, поэтому длинный логотип не тянет
+     за собой среднее меню). */
+  flex: 1 1 0;
+  /* Разрешает сжатие ниже ширины контента */
+  min-width: 0;
+  /* Скрывает выходящий за пределы контент */
+  overflow: hidden;
+}
+
+/* Логотип */
+.logo {
+  /* Размер шрифта */
+  font-size: 1.4rem;
+  /* Жирный */
+  font-weight: 700;
+  /* Акцентный цвет */
+  color: var(--accent);
+  /* Flex для иконки и текста */
+  display: flex;
+  /* Вертикальное центрирование */
+  align-items: center;
+  /* Расстояние между иконкой и текстом */
+  gap: 0.5rem;
+  /* Обрезает текст при переполнении */
+  overflow: hidden;
+  /* Многоточие, если текст не помещается */
+  text-overflow: ellipsis;
+  /* Запрещает перенос строки */
+  white-space: nowrap;
+  /* Не выходит за родителя */
+  max-width: 100%;
+  /* Позволяет сжиматься ниже ширины текста */
+  min-width: 0;
+}
+
+/* Внутренний span с названием сайта ({PHP.cfg.maintitle}).
+   Без min-width: 0 flex-элемент не сжимается ниже ширины
+   своего текста — и логотип вместо обрезки начинает
+   выталкивать среднее меню вправо. */
+.logo > span {
+  /* Разрешает сжатие ниже ширины текста */
+  min-width: 0;
+  /* Обрезает текст с многоточием */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Среднее меню и правые кнопки — фиксированная ширина,
+   не сжимаются и не растягиваются. Позиция nav теперь
+   не зависит от ширины логотипа. */
+.header > nav,
+.header-actions {
+  flex: 0 0 auto;
+}
+
+
+/* Гамбургер (открывает сайдбар на мобильных) */
+.hamburger {
+  /* Скрыт по умолчанию */
+  /* display: none; */
+  /* Убираем фон */
+  background: none;
+  /* Убираем рамку */
+  border: none;
+  /* Цвет иконки */
+  color: var(--text-secondary);
+  /* Размер иконки */
+  font-size: 1.6rem;
+  /* Курсор-указатель */
+  cursor: pointer;
+  /* Внутренний отступ */
+  padding: 0.3rem;
+  /* Скругление углов */
+  border-radius: 6px;
+  /* Не сжиматься */
+  flex-shrink: 0;
+}
+
+/* Гамбургер при наведении */
+.hamburger:hover {
+  /* Меняем фон */
+  background: var(--button-hover);
+}
+
+/* Навигационное меню */
+.nav-menu {
+  /* Flex-контейнер */
+  display: flex;
+  /* Все пункты — по центру по вертикали: ссылки и кнопки встанут на одну линию */
+  align-items: center;
+  /* Убираем маркеры списка */
+  list-style: none;
+  /* Расстояние между пунктами */
+  gap: 1.5rem;
+  /* Толщина шрифта */
+  font-weight: 500;
+  /* Убираем внешние отступы */
+  margin: 0;
+  /* Убираем внутренние отступы */
+  padding: 0;
+}
+
+/* Каждый пункт — тоже flex-контейнер, чтобы содержимое (ссылка/кнопка)
+   центрировалось независимо от типа элемента внутри */
+.nav-menu > li {
+  display: flex;
+  align-items: center;
+}
+
+/* Ссылки в навигации */
+.nav-menu a {
+  /* Цвет текста */
+  color: var(--text-secondary);
+  /* Внутренний отступ для линии */
+  padding: 0.5rem 0;
+  /* Нижняя прозрачная граница для анимации */
+  border-bottom: 2px solid transparent;
+  /* Убираем подчёркивание */
+  text-decoration: none;
+  /* Плавный переход */
+  transition: 0.15s;
+}
+
+/* Активный пункт меню (класс .active теперь на <li>) и ссылка при наведении */
+.nav-menu li.active > a,
+.nav-menu a:hover {
+  /* Меняем цвет текста */
+  color: var(--text-primary);
+  /* Показываем акцентную нижнюю границу */
+  border-bottom-color: var(--accent);
+}
+
+/* Контейнер правых кнопок в шапке */
+.header-actions {
+  /* Flex-контейнер */
+  display: flex;
+  /* Вертикальное центрирование */
+  align-items: center;
+  /* Расстояние между кнопками */
+  gap: 12px;
+}
+
+/* Кнопка-иконка (тема, поиск и т.п.) */
+.btn-icon {
+  /* Прозрачный фон */
+  background: none;
+  /* Без рамки */
+  border: none;
+  /* Цвет иконки */
+  color: var(--text-secondary);
+  /* Размер иконки */
+  font-size: 1.2rem;
+  /* Внутренний отступ */
+  padding: 0.4rem;
+  /* Скругление углов */
+  border-radius: 6px;
+  /* Курсор-указатель */
+  cursor: pointer;
+}
+
+/* Кнопка-иконка при наведении */
+.btn-icon:hover {
+  /* Меняем фон */
+  background: var(--button-hover);
+  /* Меняем цвет иконки */
+  color: var(--text-primary);
+}
+
+/* Акцентная кнопка */
+.btn-accent {
+  /* Акцентный фон */
+  background: var(--bg-primary);
+  /*  текст */
+  color: var(--text-primary);
+  /* Без рамки */
+  border: none;
+  /* Внутренние отступы */
+  padding: 0.5rem 1.2rem;
+  /* Скругление углов */
+  border-radius: 8px;
+  /* Толщина шрифта */
+  font-weight: 600;
+  /* Курсор-указатель */
+  cursor: pointer;
+}
+
+/* ============================================
+   ОСНОВНАЯ СЕТКА (layout)
+   ============================================ */
+
+/* Основной контейнер для сайдбара и контента */
+.layout {
+  /* Flex-контейнер */
+  display: flex;
+  /* Занимает всё доступное пространство */
+  flex: 1;
+  /* Максимальная ширина */
+  max-width: 1440px;
+  /* Центрирование */
+  margin: 0 auto;
+  /* На всю ширину */
+  width: 100%;
+  /* Ограничение ширины в 100% родителя */
+  max-width: 100%;
+}
+
+/* ============================================
+   САЙДБАР (валютный калькулятор)
+   ============================================ */
+
+/* Затемнение фона (overlay) при открытом мобильном сайдбаре */
+.sidebar-overlay {
+  /* Скрыт по умолчанию */
+  display: none;
+  /* Фиксированное позиционирование */
+  position: fixed;
+  /* Отступ сверху под шапку */
+  top: 56px;
+  /* Прижат к левому краю */
+  left: 0;
+  /* На всю ширину */
+  width: 100%;
+  /* Высота до низа экрана */
+  height: calc(100% - 56px);
+  /* Полупрозрачный чёрный фон */
+  background: rgba(0,0,0,0.4);
+  /* Выше контента, но ниже сайдбара */
+  z-index: 1050;
+  /* Плавное появление */
+  transition: opacity 0.3s;
+}
+
+/* Активный overlay */
+.sidebar-overlay.active {
+  /* Показываем overlay */
+  display: block;
+}
+/* Сайдбар (боковая панель) */
+.sidebar {
+  /* Ширина из переменной */
+  width: var(--sidebar-width);
+  /* Фон сайдбара */
+  background: var(--sidebar-bg);
+  /* Правая граница */
+  border-right: 1px solid var(--border-color);
+  /* Внутренние отступы */
+  padding: 1rem;
+  /* Flex-колонка */
+  display: flex;
+  /* Направление сверху вниз */
+  flex-direction: column;
+  /* Расстояние между блоками */
+  gap: 1rem;
+  /* Высота: весь экран минус шапка */
+  height: calc(100vh - 56px);
+  /* Прилипает к верху */
+  position: sticky;
+  /* Отступ сверху для прилипания */
+  top: 56px;
+  /* Вертикальная прокрутка, если контент не влезает */
+  overflow-y: auto;
+  /* Порядок слоёв */
+  z-index: 1000;
+  /* Transition для десктопа (плавное скрытие/показ) */
+  transition:
+    margin-left 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity     0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: margin-left, opacity;
+}
+/* ============================================
+   КАСТОМНЫЙ СЕЛЕКТОР ПАНЕЛЕЙ В САЙДБАРЕ
+   ============================================ */
+
+/* Обёртка селектора */
+.sidebar-selector {
+  /* Для позиционирования выпадающего меню */
+  position: relative;
+  /* На всю ширину сайдбара */
+  width: 100%;
+}
+
+/* Кнопка-триггер (выглядит как поле формы) */
+.sidebar-selector-toggle {
+  /* Flex-строка: текущая панель слева, стрелка справа */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* На всю ширину родителя */
+  width: 100%;
+  /* Внутренние отступы */
+  padding: 0.6rem 0.8rem;
+  /* Фон поля ввода */
+  background: var(--bg-input);
+  /* Рамка */
+  border: 1px solid var(--border-color);
+  /* Скругление */
+  border-radius: 8px;
+  /* Цвет текста */
+  color: var(--text-primary);
+  /* Размер и толщина шрифта */
+  font-size: 0.9rem;
+  font-weight: 500;
+  /* Курсор-указатель */
+  cursor: pointer;
+  /* Плавный переход рамки и фона */
+  transition: border-color 0.2s, background 0.2s;
+}
+
+/* Наведение и фокус на триггере */
+.sidebar-selector-toggle:hover,
+.sidebar-selector-toggle:focus {
+  /* Акцентная рамка */
+  border-color: var(--accent);
+  /* Убираем стандартный outline */
+  outline: none;
+}
+
+/* Блок с иконкой и названием текущей панели */
+.sidebar-selector-current {
+  /* Flex-строка */
+  display: flex;
+  align-items: center;
+  /* Расстояние между иконкой и текстом */
+  gap: 0.5rem;
+  /* Обрезаем длинные названия */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Иконка в триггере */
+.sidebar-selector-current i {
+  /* Акцентный цвет */
+  color: var(--accent-light);
+  /* Фиксированная ширина, чтобы иконки не "прыгали" */
+  width: 1.1em;
+  text-align: center;
+}
+
+/* Стрелка справа */
+.sidebar-selector-arrow {
+  /* Приглушённый цвет */
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  /* Плавный поворот */
+  transition: transform 0.2s;
+}
+
+/* Поворот стрелки при открытом меню */
+.sidebar-selector.open .sidebar-selector-arrow {
+  transform: rotate(180deg);
+}
+
+/* Выпадающее меню */
+.sidebar-selector-menu {
+  /* Абсолютное позиционирование под триггером */
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  /* Поверх остальных элементов сайдбара */
+  z-index: 1200;
+  /* Скрыто по умолчанию */
+  display: none;
+  /* Убираем маркеры списка */
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  /* Фон и рамка */
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  /* Тень */
+  box-shadow: var(--shadow);
+  /* Прокрутка при большом числе пунктов */
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* Открытое меню */
+.sidebar-selector.open .sidebar-selector-menu {
+  display: block;
+}
+
+/* Пункт меню */
+.sidebar-selector-item {
+  /* Flex-строка: иконка + текст */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* Внутренние отступы */
+  padding: 0.5rem 0.7rem;
+  /* Скругление */
+  border-radius: 6px;
+  /* Цвет текста */
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  /* Курсор-указатель */
+  cursor: pointer;
+  /* Плавный переход */
+  transition: background 0.15s, color 0.15s;
+}
+
+/* Иконка в пункте меню */
+.sidebar-selector-item i {
+  color: var(--accent-light);
+  /* Фиксированная ширина для выравнивания */
+  width: 1.1em;
+  text-align: center;
+}
+
+/* Наведение на пункт */
+.sidebar-selector-item:hover {
+  background: var(--button-hover);
+  color: var(--text-primary);
+}
+
+/* Активный пункт */
+.sidebar-selector-item.active {
+  /* Акцентный фон */
+  background: var(--chip-active);
+  color: #fff;
+}
+
+/* Иконка активного пункта — белая */
+.sidebar-selector-item.active i {
+  color: #fff;
+}
+/* Блок с вкладками "Все валюты" / "Избранное" */
+.sidebar-chips {
+  /* Flex-контейнер */
+  display: flex;
+  /* Расстояние между кнопками */
+  gap: 0.5rem;
+}
+
+/* Кнопка-чипс */
+.chip {
+  /* Внутренние отступы */
+  padding: 0.4rem 0.8rem;
+  /* Скругление углов */
+  border-radius: 8px;
+  /* Фон чипса */
+  background: var(--chip-bg);
+  /* Цвет текста */
+  color: var(--text-secondary);
+  /* Размер шрифта */
+  font-size: 0.85rem;
+  /* Толщина шрифта */
+  font-weight: 500;
+  /* Без рамки */
+  border: none;
+  /* Курсор-указатель */
+  cursor: pointer;
+  /* Flex для иконки и текста */
+  display: flex;
+  /* Вертикальное центрирование */
+  align-items: center;
+  /* Расстояние между иконкой и текстом */
+  gap: 0.3rem;
+}
+
+/* Активный чипс */
+.chip.active {
+  /* Акцентный фон */
+  background: var(--chip-active);
+  /* Белый текст */
+  color: #fff;
+}
+
+
+/* Кнопка обмена местами в сайдбаре */
+.swap-sidebar-btn {
+  /* По центру колонки */
+  align-self: center;
+  /* Прозрачный фон */
+  background: none;
+  /* Без рамки */
+  border: none;
+  /* Акцентный цвет иконки */
+  color: var(--accent-light);
+  /* Размер иконки */
+  font-size: 1.2rem;
+  /* Курсор-указатель */
+  cursor: pointer;
+}
+
+/* Список валют */
+.currency-list .group-title {
+  /* Размер шрифта */
+  font-size: 0.75rem;
+  /* Толщина шрифта */
+  font-weight: 600;
+  /* Заглавные буквы */
+  text-transform: uppercase;
+  /* Цвет текста */
+  color: var(--text-muted);
+  /* Внутренние отступы */
+  padding: 0.5rem 0 0.2rem;
+  /* Внешний отступ сверху */
+  margin-top: 0.5rem;
+}
+
+/* Элемент списка валюты */
+.currency-item {
+  /* Flex-строка */
+  display: flex;
+  /* Вертикальное центрирование */
+  align-items: center;
+  /* Расстояние между логотипом и текстом */
+  gap: 10px;
+  /* Внутренние отступы */
+  padding: 0.6rem 0.4rem;
+  /* Скругление углов */
+  border-radius: 8px;
+  /* Курсор-указатель */
+  cursor: pointer;
+}
+
+/* Элемент валюты при наведении */
+.currency-item:hover {
+  /* Меняем фон */
+  background: var(--button-hover);
+}
+
+/* Логотип валюты (круглый/квадратный контейнер) */
+.currency-logo {
+  /* Фиксированная ширина */
+  width: 28px;
+  /* Фиксированная высота */
+  height: 28px;
+  /* Скругление углов */
+  border-radius: 6px;
+  /* Фон */
+  background: var(--chip-bg);
+  /* Flex для центрирования картинки */
+  display: flex;
+  /* Вертикальное центрирование */
+  align-items: center;
+  /* Горизонтальное центрирование */
+  justify-content: center;
+  /* Скрываем вылезающее за пределы */
+  overflow: hidden;
+}
+
+/* Изображение внутри логотипа валюты */
+.currency-logo img {
+  /* Ширина на весь контейнер */
+  width: 100%;
+  /* Высота на весь контейнер */
+  height: 100%;
+  /* Обрезать и заполнить */
+  object-fit: cover;
+}
+
+/* Блок с информацией о валюте */
+.currency-info {
+  /* Flex-колонка */
+  display: flex;
+  /* Направление сверху вниз */
+  flex-direction: column;
+}
+
+/* Код валюты */
+.currency-code {
+  /* Толщина шрифта */
+  font-weight: 600;
+  /* Размер шрифта */
+  font-size: 0.9rem;
+  /* Flex для кода и тега */
+  display: flex;
+  /* Вертикальное центрирование */
+  align-items: center;
+  /* Расстояние между кодом и тегом */
+  gap: 0.3rem;
+}
+
+/* Тег (сеть) */
+.currency-tag {
+  /* Размер шрифта */
+  font-size: 0.7rem;
+  /* Фон */
+  background: var(--chip-bg);
+  /* Цвет текста */
+  color: var(--text-secondary);
+  /* Внутренние отступы */
+  padding: 2px 6px;
+  /* Скругление углов */
+  border-radius: 4px;
+}
+
+/* Полное название валюты */
+.currency-name {
+  /* Размер шрифта */
+  font-size: 0.8rem;
+  /* Цвет текста */
+  color: var(--text-muted);
+}
+
+/* Заглушка для пустого избранного */
+.favorites-empty {
+  /* Цвет текста */
+  color: var(--text-muted);
+  /* Выравнивание по центру */
+  text-align: center;
+  /* Внутренние отступы */
+  padding: 2rem 0;
+  /* Скрыт по умолчанию */
+  display: none;
+}
+
+/* Показать заглушку */
+.favorites-empty.visible {
+  /* Делаем видимой */
+  display: block;
+}
+
+/* Кнопка закрытия сайдбара (только на мобильных) */
+.sidebar-close-mobile {
+  /* Скрыта по умолчанию */
+  display: none;
+  /* Акцентный фон */
+  background: var(--bg-primary);
+  /* Белый текст */
+  color: var(--text-primary);
+  /* Без рамки */
+  border: none;
+  /* Внутренние отступы */
+  padding: 0.6rem;
+  /* Скругление углов */
+  border-radius: 8px;
+  /* Толщина шрифта */
+  font-weight: 600;
+  /* Курсор-указатель */
+  cursor: pointer;
+  /* Текст по центру */
+  text-align: center;
+  /* На всю ширину */
+  width: 100%;
+  /* Внешний отступ сверху */
+  margin-top: 0.5rem;
+}
+/* ============================================
+   МЕНЮ В САЙДБАРЕ (ссылки "Мониторинг", "Обменные пункты" и т.д.)
+   ============================================ */
+
+/* Контейнер меню */
+.sidebar .nav {
+  /* Убираем стандартные маркеры */
+  list-style: none;
+  /* Убираем внешние и внутренние отступы */
+  margin: 0;
+  padding: 0;
+  /* Расстояние между пунктами */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Каждый пункт меню */
+.sidebar .nav li {
+  /* Убираем стандартные отступы */
+  margin: 0;
+  padding: 0;
+}
+
+/* Ссылка внутри пункта */
+.sidebar .nav a {
+  /* Делаем ссылку блочным элементом, чтобы занимала всю ширину */
+  display: block;
+  /* Внутренние отступы */
+  padding: 0.6rem 0.8rem;
+  /* Цвет текста */
+  color: var(--text-secondary);
+  /* Убираем подчёркивание */
+  text-decoration: none;
+  /* Скругление углов */
+  border-radius: 8px;
+  /* Размер шрифта */
+  font-size: 0.9rem;
+  /* Толщина шрифта */
+  font-weight: 500;
+  /* Плавный переход фона и цвета */
+  transition: background 0.2s, color 0.2s, padding-left 0.2s;
+  /* Лёгкий отступ слева для декоративной полосы */
+  padding-left: 0.8rem;
+}
+
+/* Активная ссылка (с классом .active) */
+.sidebar .nav a.active {
+  /* Акцентный цвет текста */
+  color: var(--text-primary);
+  /* Фон активной ссылки */
+  background: var(--button-hover);
+  /* Толщина шрифта */
+  font-weight: 600;
+  /* Декоративная левая полоса */
+  border-left: 3px solid var(--accent);
+  padding-left: calc(0.8rem - 3px); /* компенсируем толщину полосы */
+}
+
+/* Наведение на ссылку */
+.sidebar .nav a:hover {
+  /* Фон при наведении */
+  background: var(--button-hover);
+  /* Цвет текста */
+  color: var(--text-primary);
+  /* Без декоративной полосы (если не активна) */
+  border-left: 3px solid transparent;
+  padding-left: calc(0.8rem - 3px);
+}
+/* ============================================
+   ОСНОВНОЙ КОНТЕНТ
+   ============================================ */
+
+/* Контейнер основного контента */
+.main-content {
+  /* Занимает оставшееся пространство */
+  flex: 1;
+  /* Внутренние отступы */
+  /* padding: 1.5rem; */
+  /* Запрещает быть меньше чем 0 */
+  min-width: 0;
+  /* Максимальная ширина */
+  max-width: 100%;
+}
+/* Карточка калькулятора */
+.calculator-card {
+  /* Фон карточки */
+  background: var(--card-bg);
+  /* Скругление углов */
+  border-radius: 16px;
+  /* Внутренние отступы */
+  padding: 1.5rem;
+  /* Внешний отступ снизу */
+  margin-bottom: 2rem;
+  /* Тень */
+  box-shadow: var(--shadow);
+  /* Максимальная ширина */
+  max-width: 100%;
+}
+
+/* Блок со статистикой (курсы, пары, пункты) */
+.stats {
+  /* Flex-строка с переносом */
+  display: flex;
+  /* Разрешаем перенос на новую строку */
+  flex-wrap: wrap;
+  /* Расстояние между элементами */
+  gap: 1.5rem;
+  /* Внешний отступ снизу */
+  margin-bottom: 1.5rem;
+}
+
+/* Цифра в статистике */
+.stat-number {
+  /* Размер шрифта */
+  font-size: 1.4rem;
+  /* Толщина шрифта */
+  font-weight: 700;
+}
+
+/* Подпись в статистике */
+.stat-label {
+  /* Размер шрифта */
+  font-size: 0.85rem;
+  /* Цвет текста */
+  color: var(--text-muted);
+}
+
+/* Ряд с полями обмена */
+.exchange-row {
+  /* Flex-строка */
+  display: flex;
+  /* Расстояние между полями */
+  gap: 1rem;
+  /* Выравнивание по нижнему краю */
+  align-items: flex-end;
+  /* Разрешаем перенос */
+  flex-wrap: wrap;
+}
+
+/* Поле обмена (select или input) */
+.exchange-field {
+  /* Занимает равную долю */
+  flex: 1;
+  /* Минимальная ширина */
+  min-width: 180px;
+}
+
+/* Метка поля */
+.exchange-field label {
+  /* Размер шрифта */
+  font-size: 0.8rem;
+  /* Толщина шрифта */
+  font-weight: 600;
+  /* Цвет текста */
+  color: var(--text-muted);
+  /* Заглавные буквы */
+  text-transform: uppercase;
+  /* Внешний отступ снизу */
+  margin-bottom: 0.2rem;
+  /* Блочный элемент */
+  display: block;
+}
+
+/* Select и input внутри поля обмена */
+.exchange-field select,
+.exchange-field input {
+  /* На всю ширину родителя */
+  width: 100%;
+  /* Внутренние отступы */
+  padding: 0.7rem;
+  /* Скругление углов */
+  border-radius: 8px;
+  /* Рамка */
+  border: 1px solid var(--border-color);
+  /* Фон */
+  background: var(--bg-input);
+  /* Цвет текста */
+  color: var(--text-primary);
+}
+
+/* Кнопка обмена местами (основная) */
+.swap-btn {
+  /* Фон при наведении */
+  background: var(--button-hover);
+  /* Без рамки */
+  border: none;
+  /* Цвет иконки */
+  color: var(--accent-light);
+  /* Фиксированная ширина */
+  width: 42px;
+  /* Фиксированная высота */
+  height: 42px;
+  /* Скругление углов */
+  border-radius: 8px;
+  /* Курсор-указатель */
+  cursor: pointer;
+  /* Flex для центрирования иконки */
+  display: flex;
+  /* Вертикальное центрирование */
+  align-items: center;
+  /* Горизонтальное центрирование */
+  justify-content: center;
+  /* Размер иконки */
+  font-size: 1.3rem;
+  /* Внешний отступ снизу */
+  margin-bottom: 0.2rem;
+}
+
+/* Кастомная обводная кнопка */
+.btn-outline-custom {
+  /* Прозрачный фон */
+  background: transparent;
+  /* Рамка */
+  border: 1px solid var(--border-color);
+  /* Цвет текста */
+  color: var(--text-primary);
+  /* Внутренние отступы */
+  padding: 0.5rem 1rem;
+  /* Скругление углов */
+  border-radius: 8px;
+  /* Курсор-указатель */
+  cursor: pointer;
+}
+
+
+/* Поисковый блок внутри сайдбара */
+.search-block {
+  /* Flex-колонка */
+  display: flex;
+  /* Направление сверху вниз */
+  flex-direction: column;
+  /* Расстояние между строками */
+  gap: 0.5rem;
+}
+
+/* Строка поиска (поле ввода с иконкой) */
+.search-row {
+  /* Flex-строка */
+  display: flex;
+  /* Вертикальное центрирование */
+  align-items: center;
+  /* Фон поля */
+  background: var(--bg-input);
+  /* Рамка */
+  border: 1px solid var(--border-color);
+  /* Скругление углов */
+  border-radius: 8px;
+  /* Внутренние отступы */
+  padding: 0.2rem 0.5rem;
+}
+
+/* Иконка внутри строки поиска */
+.search-row i {
+  /* Цвет иконки */
+  color: var(--text-muted);
+  /* Отступы по бокам */
+  margin: 0 0.3rem;
+}
+
+/* Поле ввода в строке поиска */
+.search-row input {
+  /* Занимает всё доступное пространство */
+  flex: 1;
+  /* Прозрачный фон */
+  background: transparent;
+  /* Без рамки */
+  border: none;
+  /* Внутренние отступы */
+  padding: 0.6rem 0;
+  /* Цвет текста */
+  color: var(--text-primary);
+  /* Убираем обводку при фокусе */
+  outline: none;
+}
+
+/* ============================================
+   БЛОГ
+   ============================================ */
+
+/* Сетка для карточек блога */
+.blog-grid {
+  /* Грид-контейнер */
+  display: grid;
+  /* Автоматически заполнять колонки, минимум 260px */
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  /* Расстояние между карточками */
+  gap: 1.5rem;
+  /* Внешний отступ сверху */
+  margin-top: 1rem;
+}
+
+/* Карточка блога */
+.blog-card {
+  /* Фон карточки */
+  background: var(--card-bg);
+  /* Скругление углов */
+  border-radius: var(--bs-border-radius, 17px);
+  /* Скрываем вылезающее за углы */
+  overflow: hidden;
+  /* Тень */
+  box-shadow: var(--shadow);
+  /* Максимальная ширина */
+  max-width: 100%;
+}
+
+/* Изображение в карточке блога */
+.card-img {
+  width: 100%;
+  height: auto;
+  max-height: 207px;
+  object-fit: cover;
+}
+img { max-width: 100%; height: auto; }
+/* Тело карточки блога */
+.blog-card-body {
+  /* Внутренние отступы */
+  padding: 1rem;
+}
+
+/* ============================================
+   Изображение в карточке блога
+   Скругляем только верхние углы под радиус карточки,
+   нижние остаются прямыми
+   ============================================ */
+
+.blog-card .card-img {
+  border-radius:
+    var(--bs-border-radius, 1.575rem)
+    var(--bs-border-radius, 1.575rem)
+    0
+    0;
+}
+
+/* ============================================
+   Текстовый контент (статьи, описания, посты)
+   ============================================ */
+
+/* Контейнер текстового контента */
+.text-content {
+  /* Базовый цвет текста берём из темы */
+  color: var(--text-primary);
+}
+
+/* Ссылки внутри текстового контента — акцентный цвет темы */
+.text-content a {
+  color: var(--accent);
+  /* Убираем подчёркивание — оно появится при наведении */
+  text-decoration: none;
+  /* Плавный переход цвета */
+  transition: color 0.15s;
+}
+
+/* Ссылки при наведении — hot-акцент (оранжевый) */
+.text-content a:hover {
+  color: var(--accent-light);
+  /* Подчёркивание при наведении, чтобы ссылку было легко опознать */
+  text-decoration: underline;
+}
+
+/* Таблица внутри .text-content не выходит за пределы родителя */
+.text-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  table-layout: auto;
+}
+
+/* На мобильном — уменьшаем шрифт в таблице ещё сильнее */
+@media (max-width: 600px) {
+  .text-content table th,
+  .text-content table td {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.82rem;
+  }
+  .text-content pre,
+  .text-content .code-toolbar pre {
+    font-size: 0.75rem;
+  }
+}
+
+/* Картинки внутри текстового контента — не выходят за пределы блока */
+.text-content img {
+    max-width: 100%;
+    height: auto!important;
+}
+
+
+/* ============================================
+   ФУТЕР
+   ============================================ */
+
+/* Футер сайта */
+.footer {
+  /* Фон футера */
+  background: var(--footer-bg);
+  /* Верхняя граница */
+  border-top: 1px solid var(--border-color);
+  /* Внутренние отступы */
+  padding: 2rem 1.5rem;
+  /* Текст по центру */
+  text-align: center;
+  /* Цвет текста */
+  color: var(--text-muted);
+  /* Прижимается к низу при flex */
+  margin-top: auto;
+  /* На всю ширину */
+  width: 100%;
+}
+
+/* ============================================
+   АДАПТИВНОСТЬ
+   ============================================ */
+
+/* Планшеты и мобильные (ширина 1024px и меньше) */
+@media (max-width: 1024px) {
+  /* Показываем гамбургер */
+  .hamburger {
+    display: block;
+  }
+  /* Скрываем десктопное меню */
+  .nav-menu {
+    display: none;
+  }
+  /* Меняем поведение сайдбара на фиксированное */
+  .sidebar {
+    /* Фиксированное позиционирование */
+    position: fixed;
+    /* Отступ сверху под шапку */
+    top: 56px;
+    /* Прижат к левому краю */
+    left: 0;
+    /* Высота до низа экрана.
+       Используем dvh — динамическую высоту вьюпорта:
+       на мобильных она учитывает адресную строку браузера.
+       Если браузер не поддерживает dvh — сработает vh-фолбэк. */
+    height: calc(100vh - 56px);
+    height: calc(100dvh - 56px);
+    /* Сдвинут влево за экран */
+    transform: translateX(-100%);
+    /* На мобильном — 80% ширины экрана */
+    width: 80vw;
+    /* Верхняя граница, чтобы на планшетах не растягивался слишком широко */
+    max-width: 380px;
+    /* Тень при выезде */
+    box-shadow: 4px 0 12px rgba(0,0,0,0.3);
+    /* Выше overlay */
+    z-index: 1060;
+    /* Плавное выезжание/заезжание на мобильных */
+    transition: transform 0.3s ease;
+    will-change: transform;
+  }
+  /* Сайдбар открыт */
+  .sidebar.open {
+    /* Выезжает на экран */
+    transform: translateX(0);
+  }
+  /* Показываем кнопку закрытия */
+  .sidebar-close-mobile {
+    display: block;
+  }
+  /* Меняем направление layout на колонку */
+  .layout {
+    flex-direction: column;
+  }
+  /* Уменьшаем отступы контента */
+  .main-content {
+    /* padding: 1rem; */
+  }
+  /* Уменьшаем расстояние между гамбургером и логотипом */
+  .header-left {
+    gap: 0.5rem;
+  }
+  /* Уменьшаем размер логотипа */
+  .logo {
+    font-size: 1.2rem;
+  }
+}
+
+/* ============================================
+   Сайдбар: перенос в footer.tpl
+   ============================================ */
+
+/* После переноса в DOM сайдбар стоит ПОСЛЕ <main>.
+   Чтобы визуально он остался слева, поднимаем его
+   в порядок flex-контейнера .layout. */
+.layout > .sidebar {
+  order: -1;
+}
+
+/* Основной контент — наоборот, после сайдбара. */
+.layout > .main-content {
+  order: 0;
+}
+
+/* ============================================
+   Нижний порог сайдбара на мобильных
+   ============================================ */
+
+/* На мобильном .ps-container скроллится всегда —
+   :hover там не работает, а контент бывает длинным. */
+@media (max-width: 1024px) {
+  .sidebar > .ps-container {
+    overflow-y: auto;
+  }
+}
+
+/* Кнопка закрытия — всегда внизу сайдбара, вне скролла */
+.sidebar-close-mobile {
+  /* Не сжимается, если контент сверху длинный */
+  flex-shrink: 0;
+  /* Отступ сверху от контента */
+  margin-top: 0.5rem;
+}
+
+/* Очень маленькие экраны (600px и меньше) */
+@media (max-width: 600px) {
+  /* Поля обмена в столбик */
+  .exchange-row {
+    flex-direction: column;
+  }
+  /* Кнопка обмена по центру */
+  .swap-btn {
+    align-self: center;
+  }
+}
+
+
+/* ============================================
+   Кнопка «Ещё» в основном меню
+   ============================================ */
+
+/* Пункт списка, содержащий кнопку */
+.nav-more-item {
+  /* Убираем дефолтные отступы li */
+  margin: 0;
+  padding: 0;
+}
+
+/* Кнопка «Ещё» — стилизуем как обычную ссылку меню */
+.nav-more-btn {
+  /* Наследуем шрифт и цвет от меню */
+  background: none;
+  border: none;
+  padding: 0.5rem 0;
+  font: inherit;
+  font-weight: 500;
+  /* Цвет — как у неактивных ссылок меню */
+  color: var(--text-secondary);
+  /* Прозрачная нижняя граница под акцентную линию */
+  border-bottom: 2px solid transparent;
+  /* Курсор-указатель */
+  cursor: pointer;
+  /* Плавный переход */
+  transition: 0.15s;
+  /* Иконка троеточия — небольшой отступ слева */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Кнопка при наведении и в открытом состоянии */
+.nav-more-btn:hover,
+.nav-more-btn[aria-expanded="true"] {
+  /* Меняем цвет текста как у активной ссылки */
+  color: var(--text-primary);
+  /* Показываем акцентную нижнюю границу */
+  border-bottom-color: var(--accent);
+}
+/* ============================================
+   Мега-меню под шапкой
+   ============================================ */
+
+/* Контейнер мега-меню */
+.mega-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1090;
+  display: none;
+
+  /* Внутренние отступы вокруг панели */
+  padding: 0.75rem 1.5rem 1.25rem;
+  background: var(--bg-primary);
+
+  /* ПРАВКА: вертикальный скролл внутри меню при переполнении */
+  max-height: calc(100vh - 4rem);   /* fallback для старых браузеров */
+  max-height: calc(100dvh - 4rem);  /* мобильный viewport с учётом адресной строки */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mega-menu.open {
+  display: block;
+}
+
+/* Внутренний блок — «карточка» мега-меню */
+.mega-menu-inner {
+  /* ПРАВКА: убраны display:grid / grid-template-columns / gap —
+     раскладку теперь делает Bootstrap-грид (.row + .col) в HTML.
+     Здесь оставлен только визуальный «каркас» карточки. */
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0 0 16px 16px;  /* скругление снизу, сверху прилегает к шапке */
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+/* ============================================
+   Заголовок и пункты мега-меню
+   ============================================ */
+
+/* ПРАВКА: блоки .mega-menu-grid и .mega-menu-col удалены полностью —
+   их роль выполняет Bootstrap (.row.row-cols-* .g-*). */
+
+/* Заголовок колонки */
+.mega-menu-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+/* Пункт мега-меню */
+.mega-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.5rem;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+
+  /* ПРАВКА: отступ между пунктами теперь задаём тут,
+     раньше его давал gap у .mega-menu-col (удалён) */
+  margin-bottom: 0.25rem;
+}
+
+/* ПРАВКА: убираем лишний отступ у последнего пункта колонки */
+.mega-menu-item:last-child {
+  margin-bottom: 0;
+}
+
+/* Пункт при наведении */
+.mega-menu-item:hover {
+  background: var(--button-hover);
+  color: var(--text-primary);
+  transform: translateX(2px);
+  text-decoration: none;
+}
+
+/* Активный пункт — визуально как при наведении, но светлее фон */
+.mega-menu-item.active {
+  background: color-mix(in srgb, var(--button-hover) 60%, transparent);
+  color: var(--text-primary);
+  transform: none;
+}
+
+/* На случай, если браузер не поддерживает color-mix — фолбэк */
+@supports not (background: color-mix(in srgb, red 50%, transparent)) {
+  .mega-menu-item.active {
+    background: var(--button-hover);
+    opacity: 0.85;
+  }
+}
+
+/* Ховер поверх активного — как обычный ховер, чтобы не «прыгало» */
+.mega-menu-item.active:hover {
+  background: var(--button-hover);
+  transform: translateX(2px);
+}
+
+/* Иконка пункта */
+.mega-menu-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--chip-bg);
+  color: var(--accent-light);
+  font-size: 1rem;
+}
+
+/* Текстовый блок пункта */
+.mega-menu-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.mega-menu-text strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.mega-menu-text small {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* ============================================
+   Акцентный блок
+   ============================================ */
+
+.mega-menu-aside {
+  background: linear-gradient(145deg, #ff5100, #f03eff);
+  color: #fff;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  position: relative;
+  overflow: hidden;
+
+  /* ПРАВКА: блок теперь лежит в Bootstrap-.col, поэтому
+     h-100 из HTML (class="... h-100") растянет его по высоте колонки.
+     Здесь дублируем min-height:100% на случай, если h-100 забыли снять/добавить */
+  height: 100%;
+}
+
+/* Декоративный круг-пятно */
+.mega-menu-aside::after {
+  content: "";
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  right: -50px;
+  bottom: -60px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mega-menu-aside-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.mega-menu-aside-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.mega-menu-aside-text {
+  font-size: 0.85rem;
+  margin: 0;
+  opacity: 0.85;
+}
+
+/* ============================================================
+ * Кнопка .mega-menu-aside-btn 
+ * Переключается по активной теме через [data-bs-theme]
+ * ============================================================ */
+
+/* Базовое состояние — общие свойства для обеих тем */
+.mega-menu-aside-btn {
+  align-self: flex-start;        /* кнопка прижата к левому краю блока */
+  margin-top: auto;              /* прижата к низу flex-колонки (.mega-menu-aside) */
+  padding: 0.55rem 1rem;         /* внутренние отступы: вертикаль / горизонталь */
+  border-radius: 10px;           /* скругление углов */
+  font-weight: 700;              /* жирный текст */
+  font-size: 0.85rem;            /* мелкий размер шрифта */
+  text-decoration: none;         /* без подчёркивания у ссылки */
+  transition:
+    transform 0.15s,             /* плавный подъём при hover */
+    background 0.15s,            /* плавная смена фона */
+    color 0.15s;                 /* плавная смена цвета текста */
+  position: relative;            /* для z-index поверх ::after акцентного блока */
+  z-index: 1;                    /* выше декоративного круга родителя */
+  display: inline-flex;          /* выравниваем иконку и текст по центру */
+  align-items: center;           /* вертикальное выравнивание содержимого */
+}
+
+
+/* ============================================================
+ * ТЁМНАЯ ТЕМА (data-bs-theme="dark")
+ * ============================================================ */
+
+/* Обычное состояние:
+ *   фон  #43454a — тёмно-серый (нейтральный серо-графитовый)
+ *   текст #e3e3e5 — очень светлый серый (почти белый)
+ * Контраст даёт «утопленную» кнопку на фоне тёмной панели. */
+[data-bs-theme="dark"] .mega-menu-aside-btn {
+  background: #43454a;
+  color: #e3e3e5;
+}
+
+/* Состояние при наведении (hover):
+ *   фон  #e8e8e8 — светло-серый (инверсия — кнопка «вспыхивает»)
+ *   текст #1a1a1a — почти чёрный (для контраста на светлом фоне)
+ *   плюс лёгкий подъём на 1px и снятие подчёркивания. */
+[data-bs-theme="dark"] .mega-menu-aside-btn:hover {
+  background: #e8e8e8;
+  color: #1a1a1a;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+
+/* ============================================================
+ * СВЕТЛАЯ ТЕМА (data-bs-theme="light")
+ * ============================================================ */
+
+/* Обычное состояние:
+ *   фон    #ffffff — белый
+ *   текст  #1a1a1a — почти чёрный
+ *   рамка  #d0d0d0 — светло-серый бордер (чтобы кнопка читалась на белом фоне)
+ * Стиль «ghost button» с обводкой, как «New chat» в светлой теме ChatGPT. */
+[data-bs-theme="light"] .mega-menu-aside-btn {
+  background: #ffffff;
+  color: #1a1a1a;
+  border: 1px solid #d0d0d0;
+}
+
+/* Состояние при наведении (hover):
+ *   фон    #43454a — тот же тёмно-серый, что и в тёмной теме в обычном состоянии
+ *   текст  #e3e3e5 — очень светлый серый (инверсия относительно обычного)
+ *   подъём на 1px, снятие подчёркивания.
+ * Итог: в светлой теме при hover кнопка «темнеет», в тёмной — «светлеет». */
+[data-bs-theme="light"] .mega-menu-aside-btn:hover {
+  background: #43454a;
+  color: #e3e3e5;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+/* ============================================
+   Адаптив
+   ============================================ */
+
+/* ПРАВКА: старые @media (max-width: 1200px) и (max-width: 992px)
+   с пересборкой grid-template-columns для .mega-menu-inner / .mega-menu-grid
+   удалены — колонки теперь считает Bootstrap через row-cols-*.
+   Из медиа-запросов оставлено только то, что Bootstrap не решает:
+   порядок блоков на мобилке и подгонка размеров под мелкий экран. */
+
+@media (max-width: 992px) {
+  /* На планшетах и мобильных акцентный блок поднимаем наверх —
+     иначе он уходит под длинный список пунктов */
+  .mega-menu-aside {
+    order: -1;
+  }
+}
+
+@media (max-width: 576px) {
+  .mega-menu {
+    padding: 0.5rem;
+    /* ПРАВКА: чуть больше места под сам список — с учётом высоты шапки на мобильных */
+    max-height: calc(100dvh - 3.5rem);
+  }
+
+  .mega-menu-inner {
+    padding: 1rem 0.75rem;
+    border-radius: 0 0 12px 12px;
+  }
+
+  .mega-menu-item {
+    padding: 0.5rem;
+  }
+
+  .mega-menu-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    font-size: 0.9rem;
+  }
+
+  .mega-menu-text strong { font-size: 0.85rem; }
+  .mega-menu-text small  { font-size: 0.72rem; }
+}
+
+
+/* ============================================
+   Заголовок и пункты мега-меню
+   ============================================ */
+
+/* ПРАВКА: блоки .mega-menu-grid и .mega-menu-col удалены полностью —
+   их роль выполняет Bootstrap (.row.row-cols-* .g-*). */
+
+/* Заголовок колонки */
+.btn-as-mega-menu-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+/* Пункт мега-меню */
+.btn-as-mega-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.5rem;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+  background: var(--card-bg);
+
+  /* ПРАВКА: отступ между пунктами теперь задаём тут,
+     раньше его давал gap у .mega-menu-col (удалён) */
+  margin-bottom: 0.25rem;
+}
+
+/* ПРАВКА: убираем лишний отступ у последнего пункта колонки */
+.btn-as-mega-menu-item:last-child {
+  margin-bottom: 0;
+}
+
+/* Пункт при наведении */
+.btn-as-mega-menu-item:hover {
+  background: var(--button-hover);
+  color: var(--text-primary);
+  transform: translateX(2px);
+  text-decoration: none;
+}
+
+/* Активный пункт — визуально как при наведении, но светлее фон */
+.btn-as-mega-menu-item.active {
+  background: color-mix(in srgb, var(--button-hover) 60%, transparent);
+  color: var(--text-primary);
+  transform: none;
+}
+
+/* На случай, если браузер не поддерживает color-mix — фолбэк */
+@supports not (background: color-mix(in srgb, red 50%, transparent)) {
+  .btn-as-mega-menu-item.active {
+    background: var(--button-hover);
+    opacity: 0.85;
+  }
+}
+
+/* Ховер поверх активного — как обычный ховер, чтобы не «прыгало» */
+.btn-as-mega-menu-item.active:hover {
+  background: var(--button-hover);
+  transform: translateX(2px);
+}
+
+/* Иконка пункта */
+.btn-as-mega-menu-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--chip-bg);
+  color: var(--accent-light);
+  font-size: 1rem;
+}
+
+/* Текстовый блок пункта */
+.btn-as-mega-menu-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.btn-as-mega-menu-text strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.btn-as-mega-menu-text small {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+
+
+/* ============================================
+   Offcanvas (все) — ссылки в стиле сайдбара
+   ============================================ */
+
+/* Список-меню внутри offcanvas */
+.offcanvas .nav {
+  /* Убираем маркеры и отступы */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* Раскладка — колонка с зазором */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Ссылка внутри offcanvas — как .sidebar .nav a */
+.offcanvas .nav-link,
+.offcanvas .nav a {
+  /* Блочная, на всю ширину */
+  display: block;
+  /* Внутренние отступы как в сайдбаре */
+  padding: 0.6rem 0.8rem;
+  /* Вторичный цвет текста темы */
+  color: var(--text-secondary);
+  /* Без подчёркивания */
+  text-decoration: none;
+  /* Скругление как в сайдбаре */
+  border-radius: 8px;
+  /* Размер и вес шрифта как в сайдбаре */
+  font-size: 0.9rem;
+  font-weight: 500;
+  /* Плавный переход */
+  transition: background 0.2s, color 0.2s;
+}
+
+/* Наведение — как в сайдбаре */
+.offcanvas .nav-link:hover,
+.offcanvas .nav a:hover {
+  background: var(--button-hover);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+/* Активный пункт */
+.offcanvas .nav-link.active,
+.offcanvas .nav a.active {
+  color: var(--text-primary);
+  background: var(--button-hover);
+  font-weight: 600;
+  border-left: 3px solid var(--accent);
+  padding-left: calc(0.8rem - 3px);
+}
+
+/* Разделитель <hr> внутри offcanvas */
+.offcanvas hr {
+  border-color: var(--border-color);
+  opacity: 0.5;
+}
+
+
+/* ============================================
+   Offcanvas — меню профиля в стиле мега-меню
+   ============================================ */
+
+/* Контейнер пунктов */
+.oc-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Пункт меню — визуально как .mega-menu-item */
+.oc-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.5rem;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+  margin-bottom: 0.25rem;
+}
+
+/* Убираем отступ у последнего пункта */
+.oc-menu-item:last-child {
+  margin-bottom: 0;
+}
+
+/* Наведение / открытое состояние */
+.oc-menu-item:hover,
+.oc-menu-item[aria-expanded="true"] {
+  background: var(--button-hover);
+  color: var(--text-primary);
+  transform: translateX(2px);
+  text-decoration: none;
+}
+
+/* Активный пункт (если понадобится) */
+.oc-menu-item.active {
+  background: color-mix(in srgb, var(--button-hover) 60%, transparent);
+  color: var(--text-primary);
+  transform: none;
+}
+
+@supports not (background: color-mix(in srgb, red 50%, transparent)) {
+  .oc-menu-item.active {
+    background: var(--button-hover);
+    opacity: 0.85;
+  }
+}
+
+.oc-menu-item.active:hover {
+  background: var(--button-hover);
+  transform: translateX(2px);
+}
+
+/* Иконка пункта — квадрат как .mega-menu-icon */
+.oc-menu-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--chip-bg);
+  color: var(--accent-light);
+  font-size: 1rem;
+}
+
+/* Текстовый блок пункта */
+.oc-menu-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.oc-menu-text strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.oc-menu-text small {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Разделитель */
+.oc-menu-divider {
+  border-color: var(--border-color);
+  opacity: 0.5;
+  margin: 0.5rem 0;
+}
+
+/* Подменю уведомлений внутри offcanvas */
+.oc-menu-sub {
+  padding-left: calc(40px + 0.75rem + 0.5rem);
+  /* font-size: 0.85rem; */
+  color: var(--text-secondary);
+}
+
+/* Мобильная подгонка */
+@media (max-width: 576px) {
+  .oc-menu-item {
+    padding: 0.5rem;
+  }
+
+  .oc-menu-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    font-size: 0.9rem;
+  }
+
+  .oc-menu-text strong { font-size: 0.85rem; }
+  .oc-menu-text small  { font-size: 0.72rem; }
+}
+
+
+/* ============================================
+   Offcanvas поверх шапки
+   ============================================ */
+
+/* Bootstrap offcanvas по умолчанию z-index: 1045,
+   а у .header — 1100. Из-за этого шапка перекрывает панель.
+   Поднимаем offcanvas и его затемнение выше шапки. */
+
+/* ============================================
+   Z-INDEX — упорядоченные слои
+   Снизу вверх:
+     1000  .sidebar
+     1050  .sidebar-overlay
+     1060  .sidebar (mobile)
+     1090  .mega-menu
+     1100  .header
+     1140  .modal-backdrop
+     1150  .offcanvas-backdrop
+     1160  .offcanvas
+     1250  .fancybox__container
+     1300  .modal
+   ============================================ */
+
+/* Offcanvas: панель выше своего затемнения и шапки */
+.offcanvas {
+  z-index: 1160;
+}
+
+/* Затемнение offcanvas: выше шапки, ниже панели */
+.offcanvas-backdrop {
+  z-index: 1150;
+}
+
+/* Модалки: верхний слой для модалок в body */
+.modal {
+  z-index: 1300;
+}
+
+/* Затемнение модалки: НИЖЕ offcanvas.
+   Иначе модалка, открытая внутри offcanvas,
+   окажется под своим же backdrop. */
+.modal-backdrop {
+  z-index: 1140;
+}
+
+.fancybox__container {
+  z-index: 1250;
+}
+
+
+
+/* ============================================
+   Цитаты на форуме (blockquote)
+   ============================================ */
+
+/* Общий контейнер цитаты */
+blockquote {
+  /* Внешние отступы: сверху и снизу — воздух, слева/справа — на всю ширину */
+  margin: 1rem 0;
+  /* Внутренние отступы: слева больше — под вертикальную линию */
+  padding: 0.85rem 1rem 0.85rem 1.1rem;
+  /* Фон — слегка приглушённый, чтобы цитата отделялась от обычного текста */
+  background: var(--bg-tertiary);
+  /* Акцентная вертикальная линия слева */
+  border-left: 3px solid var(--accent);
+  /* Скругление правых углов; левые остаются прямыми — линия читается чище */
+  border-radius: 0 10px 10px 0;
+  /* Цвет текста — вторичный, чтобы визуально отличался от обычного абзаца */
+  color: var(--text-secondary);
+  /* Курсив убираем — в тёмной теме он плохо читается */
+  font-style: normal;
+  /* Размер шрифта — как у обычного текста, не мельче */
+  font-size: 0.95rem;
+  /* Межстрочный интервал чуть свободнее для читаемости */
+  line-height: 1.55;
+  /* Позиция для возможного декоративного элемента */
+  position: relative;
+}
+
+/* Внутренние <p> внутри цитаты — сжимаем вертикальные отступы */
+blockquote p {
+  margin: 0 0 0.5rem;
+}
+
+/* Последний абзац без нижнего отступа */
+blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Ссылка-якорь (#444) в начале цитаты — плашка автора */
+blockquote > p:first-child a:first-child {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-right: 0.5rem;
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+/* Ховер на якорь — мягкое затемнение */
+blockquote > p:first-child a:first-child:hover {
+  color: #fff;
+  filter: brightness(1.1);
+  text-decoration: none;
+}
+
+/* Имя автора после якоря */
+blockquote > p:first-child strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Вложенные цитаты — уменьшаем акцент, чтобы не рябило */
+blockquote blockquote {
+  background: var(--bg-secondary);
+  border-left-color: var(--text-muted);
+  margin: 0.5rem 0 0;
+}
+
+/* Мобильный: минимальные отступы и без скругления справа */
+@media (max-width: 600px) {
+  blockquote {
+    padding: 0.7rem 0.8rem 0.7rem 0.9rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+  }
+}
+
+/* ============================================
+   Хлебные крошки
+   ============================================ */
+
+.breadcrumb {
+  /* Строка без переноса */
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  /* Убираем отступы и маркеры */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* Не выходим за родителя */
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Ссылки и сепараторы — фиксированные.
+   При сжатии окна НЕ трогаются, никогда не обрезаются. */
+.breadcrumb > a,
+.breadcrumb > span.mx-2 {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Последний пункт (текущая страница).
+   Единственный, кто может сжиматься и показывать многоточие. */
+.breadcrumb > .breadcrumb-last {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Цвет ссылок и ховер */
+.breadcrumb a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.breadcrumb a:hover {
+  color: var(--link-hover);
+  text-decoration: none;
+}
+
+/* Мобильный — уменьшаем шрифт */
+@media (max-width: 600px) {
+  .breadcrumb {
+    font-size: 0.78rem;
+  }
+}
+/* ============================================
+   Блок «Читать далее» — универсальный
+   Применяется в статьях, товарах, форумах и любых карточках
+   ============================================ */
+
+/* Обёртка блока — позиционируется относительно градиента */
+.readmore-block {
+  position: relative;
+}
+
+/* Тело с текстом — при переполнении обрезается */
+
+.readmore-body {
+  position: relative;
+  overflow: hidden;
+  /* Плавное схлопывание/раскрытие.
+     height анимируется между двумя конкретными значениями,
+     поэтому переход мягкий (в отличие от max-height: none). */
+  transition: height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Начальное состояние — задаётся JS */
+  height: auto;
+}
+
+/* Свёрнутое состояние — ограничиваем высоту */
+.readmore-body.collapsed {
+  max-height: 680px;
+}
+
+/* Раскрытое состояние — высота не ограничена */
+.readmore-body.expanded {
+  max-height: none;
+}
+
+/* Градиент внизу блока — «затухание» текста.
+   Цвет совпадает с фоном карточки, поэтому выглядит естественно. */
+.readmore-fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--card-bg, var(--bg-secondary, #fff))
+  );
+  /* Не перехватывает клики по тексту под ним */
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+/* В раскрытом состоянии градиент скрыт */
+.readmore-body.expanded .readmore-fade {
+  opacity: 0;
+}
+
+/* Кнопка «Читать далее» — базовые свойства */
+.readmore-btn {
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+/* Кнопка в светлой теме — фон #dee2e6, тёмный текст */
+[data-bs-theme="light"] .readmore-btn {
+  background-color: #dee2e6;
+  color: #212529;
+  border-color: #dee2e6;
+}
+
+/* Наведение в светлой теме — фон темнее, рамка в тон */
+[data-bs-theme="light"] .readmore-btn:hover {
+  background-color: #c8cdd3;
+  border-color: #c8cdd3;
+  color: #212529;
+}
+
+/* Кнопка в тёмной теме — приглушённый тёмно-серый */
+[data-bs-theme="dark"] .readmore-btn {
+  background-color: #2a2e35;
+  color: #e9ecef;
+  border-color: #373b41;
+}
+
+/* Наведение в тёмной теме — фон светлее, заметная рамка */
+[data-bs-theme="dark"] .readmore-btn:hover {
+  background-color: #3a3e45;
+  border-color: #4a4e55;
+  color: #ffffff;
+}
+
+/* Разделитель <hr> вокруг кнопки */
+.readmore-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.readmore-actions hr {
+  flex: 1 1 auto;
+  margin: 0;
+  border-color: var(--border-color);
+  opacity: 0.5;
+}
+/* ============================================
+   Пагинация (Bootstrap 5) — в стиле темы
+   ============================================ */
+
+/* Ссылка страницы в обычном состоянии */
+.pagination .page-link {
+  /* Фон — как у пунктов сайдбара */
+  background: var(--header-bg);
+  /* Цвет текста — вторичный, как у ссылок сайдбара */
+  color: var(--text-secondary);
+  /* Тонкая рамка из цвета темы */
+  border: 1px solid var(--border-color);
+  /* Внутренние отступы */
+  padding: 0.45rem 0.85rem;
+  /* Скругление как у элементов сайдбара */
+  border-radius: 8px;
+  /* Плавный переход */
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+/* Наведение и фокус на ссылке */
+.pagination .page-link:hover,
+.pagination .page-link:focus {
+  /* Фон при наведении как в сайдбаре */
+  background: var(--button-hover);
+  /* Текст становится основным */
+  color: var(--text-primary);
+  /* Рамка под цвет фона */
+  border-color: var(--button-hover);
+  /* Убираем дефолтную Bootstrap-тень фокуса */
+  box-shadow: none;
+}
+
+/* Активная страница */
+.pagination .page-item.active .page-link {
+  /* Акцентный фон, как у активного чипса/пункта в сайдбаре */
+  background: var(--accent-light);
+  /* Белый текст */
+  color: #fff;
+  /* Рамка в тон */
+  border-color: var(--accent-light);
+}
+
+/* Активная страница при наведении — не меняем цвет */
+.pagination .page-item.active .page-link:hover,
+.pagination .page-item.active .page-link:focus {
+  background: var(--accent-light);
+  color: var(--text-primary);
+  border-color: var(--accent-light);
+}
+
+/* Отключённая страница */
+.pagination .page-item.disabled .page-link {
+  /* Приглушённый фон */
+  background: transparent;
+  /* Приглушённый текст */
+  color: var(--text-muted);
+  /* Едва заметная рамка */
+  border-color: var(--border-color);
+  /* Пониженная прозрачность */
+  opacity: 0.5;
+}
+
+/* Отключённая при наведении — ничего не меняется */
+.pagination .page-item.disabled .page-link:hover {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: var(--border-color);
+}
+
+/* Расстояние между кнопками (Bootstrap сам делает отрицательный margin — компенсируем) */
+.pagination {
+  gap: 0.35rem;
+}
+
+/* Убираем дефолтное слияние границ у соседних элементов */
+.pagination .page-item .page-link {
+  margin-left: 0;
+}
+
+/* Компактная пагинация (форум, pagination-sm) — уменьшаем паддинг */
+.pagination-sm .page-link {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+  border-radius: 6px;
+}
+
+/* Пагинация: разрешаем перенос и центрируем. */
+.pagination {
+  /* Ключевое: без этого длинный ряд не переносится и уезжает вправо. */
+  flex-wrap: wrap !important;
+  /* По центру в каждой строке. */
+  justify-content: center !important;
+}
+
+/* На узких экранах — компактнее и без «вылета» за край. */
+@media (max-width: 600px) {
+  .pagination {
+    /* Меньше зазор между кнопками. */
+    /* gap: 0.25rem !important; */
+  }
+  .pagination .page-link {
+    /* Меньше паддинг — больше элементов влезает в строку. */
+    /* padding: 0.3rem 0.55rem !important; */
+    /* Меньше шрифт. */
+    /* font-size: 0.8rem !important; */
+  }
+}
+
+
+/* ============================================
+   Offcanvas формы фильтров marketprofilter
+   ============================================ */
+
+/* Ширина offcanvas — шире дефолтной (400px),
+   чтобы длинные подписи параметров влезали без переносов */
+#marketFilterOffcanvas {
+    --bs-offcanvas-width: 420px;
+}
+
+/* Футер с кнопкой «Закрыть» — не сжимается,
+   фон как у вторичной поверхности темы */
+#marketFilterOffcanvas .offcanvas-footer {
+    /* Запрет сжатия — всегда виден внизу панели */
+    flex-shrink: 0;
+    /* Фон футера совпадает с вторичным фоном темы */
+    background: var(--bg-secondary);
+}
+
+/* Обнуляем карточку внутри offcanvas —
+   форма должна быть содержимым панели,
+   а не «карточкой в карточке» */
+#marketFilterOffcanvas .card {
+    /* Убираем рамку */
+    border: 0 !important;
+    /* Убираем фон */
+    background: transparent !important;
+    /* Убираем тень */
+    box-shadow: none !important;
+    /* Убираем внутренние отступы */
+    padding: 0 !important;
+    /* Убираем внешние отступы */
+    margin: 0 !important;
+    /* Убираем скругление */
+    border-radius: 0 !important;
+}
+
+/* Тело offcanvas — контекст для absolute-элементов формы
+   (например, кнопка «?» с position: absolute top-0 end-0) */
+#marketFilterOffcanvas .offcanvas-body {
+    /* Фиксируем контекст позиционирования */
+    position: relative;
+}
+
+/* На узких экранах offcanvas занимает почти всю ширину */
+@media (max-width: 500px) {
+    #marketFilterOffcanvas {
+        /* 92% ширины вьюпорта */
+        --bs-offcanvas-width: 92vw;
+    }
+}
+/* ============================================
+   Карточка товара в списке Market
+   ============================================ */
+
+/* Обёртка-карточка.
+   overflow: hidden — обрезает картинку по скруглённым углам карточки,
+   верхние углы закругляются автоматически, нижние остаются прямыми. */
+.product-card {
+    /* Рамка вокруг карточки */
+    border: 1px solid var(--border-color);
+    /* Скругление углов карточки */
+    border-radius: 12px!important;
+    /* Обрезка содержимого по скруглённым углам */
+    overflow: hidden;
+    /* Плавный подъём и тень при наведении */
+    transition: transform 0.2s, box-shadow 0.2s;
+    /* Фон карточки из переменной темы */
+    background: var(--card-bg);
+}
+
+/* Состояние при наведении на карточку */
+.product-card:hover {
+    /* Лёгкий подъём вверх */
+    transform: translateY(-4px);
+    /* Усиленная тень */
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* Ссылка-обёртка вокруг изображения */
+.product-card-img-link {
+    /* Контекст для absolute-элементов (бейдж статуса) */
+    position: relative;
+    /* Блочный элемент, чтобы занимал всю ширину карточки */
+    display: block;
+    /* Обрезка картинки при зуме по границам ссылки */
+    overflow: hidden;
+    /* Фон-заглушка, пока картинка не загрузилась */
+    background: var(--bg-tertiary);
+}
+
+/* Изображение товара */
+.product-card-img {
+
+    /* На всю ширину карточки */
+    width: 100%;
+    /* Фиксированная высота для единообразия карточек */
+    height: auto;
+    max-height: 207px;
+    /* height: 220px; */
+    /* Обрезка и заполнение области без искажений */
+    object-fit: cover;
+    /* Блочный элемент — убирает нижний отступ у inline-img */
+    display: block;
+    /* Плавный зум при наведении на карточку */
+    transition: transform 0.3s;
+    /* Только верхние углы закруглены, нижние прямые */
+    border-radius: 12px 12px 0 0 !important;
+}
+
+/* Зум изображения при наведении на карточку */
+.product-card:hover .product-card-img {
+    /* Увеличение на 4% */
+    transform: scale(1.04);
+}
+
+/* Бейдж статуса (например, «На модерации») поверх изображения */
+.product-card-status {
+    /* Абсолютное позиционирование относительно .product-card-img-link */
+    position: absolute;
+    /* Отступ сверху */
+    top: 10px;
+    /* Отступ слева */
+    left: 10px;
+    /* Мелкий шрифт */
+    font-size: 0.75rem;
+    /* Внутренние отступы */
+    padding: 4px 10px;
+    /* Скругление плашки */
+    border-radius: 6px;
+}
+
+/* Заголовок товара */
+.product-card-title {
+    /* Размер шрифта */
+    font-size: 1rem;
+    /* Полужирный */
+    font-weight: 700;
+    /* Межстрочный интервал для двух строк */
+    line-height: 1.3;
+    /* Отступ снизу от заголовка */
+    margin-bottom: 6px;
+}
+
+/* Ссылка внутри заголовка */
+.product-card-title a {
+    /* Основной цвет текста темы */
+    color: var(--text-primary);
+    /* Без подчёркивания */
+    text-decoration: none;
+}
+
+/* Ссылка заголовка при наведении */
+.product-card-title a:hover {
+    /* Акцентный цвет при наведении */
+    color: var(--accent);
+}
+
+/* Блок рейтинга (звёзды + счётчик отзывов) */
+.product-card-rating {
+    /* Отступ снизу от блока */
+    margin-bottom: 8px;
+    /* Размер шрифта */
+    font-size: 0.85rem;
+}
+
+/* Описание товара (обрезка длинного текста) */
+.product-card-desc {
+    /* Отступ снизу от описания */
+    margin-bottom: 6px;
+    /* Межстрочный интервал для читаемости */
+    line-height: 1.45;
+}
+
+/* Название категории товара */
+.product-card-cat {
+    /* Приглушённый цвет текста */
+    color: var(--text-muted);
+    /* Мелкий шрифт */
+    font-size: 0.8rem;
+    /* Заглавные буквы */
+    text-transform: uppercase;
+    /* Разрежённые буквы для аккуратного вида */
+    letter-spacing: 0.05em;
+}
+
+/* Ссылки на доп поля (GitHub, форум и т.п.) */
+.product-card-extra a {
+    /* Вторичный цвет текста темы */
+    color: var(--text-secondary);
+    /* Плавная смена цвета при наведении */
+    transition: color 0.15s;
+}
+
+/* Ссылки доп полей при наведении */
+.product-card-extra a:hover {
+    /* Акцентный цвет */
+    color: var(--accent);
+}
+
+/* Нижняя часть карточки (цена + владелец + кнопки) */
+.product-card-footer {
+    /* Разделительная линия сверху */
+    border-top: 1px solid var(--border-color);
+}
+
+/* Цена товара */
+.product-card-price {
+    /* Чуть крупнее обычного текста */
+    font-size: 1.1rem;
+    /* Акцентный цвет для выделения цены */
+    color: var(--accent);
+}
+
+/* Владелец товара (аватар + имя) */
+.product-card-owner {
+    /* Размер шрифта */
+    font-size: 0.85rem;
+}
+/* gradient-border */
+.gradient-border {
+  position: relative;
+  border-radius: 24px;
+}
+
+/* gradient-border */
+.gradient-border-contain-bg {
+  background-color: var(--card-bg); padding: 5px; border-radius: 24px;
+}
+
+
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px;
+  background: linear-gradient(30deg, #ffe3d0 0, #ffdbfa 35%, #d3ceff 70%, #d3ceff 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.gradient-border-about {
+  position: relative;
+  border-radius: 24px;
+  background-color: #f6f6fe;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* градиентная рамка */
+.gradient-border-about::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px;
+  background: linear-gradient(30deg, #ffe3d0 0, #ffdbfa 35%, #d3ceff 70%, #d3ceff 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* абстрактная фигура */
+.gradient-border-about::after {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 260px;
+  height: 260px;
+  background: #dde5fa;
+  clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 70%);
+/* Треугольник в углу */
+/* clip-path: polygon(100% 0, 100% 100%, 0 100%);
+ */
+/* Трапеция */
+/* clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+ */
+/* Ромб */
+/* clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+ */
+/* Кривая «капля» */
+/* clip-path: polygon(0 0, 100% 0, 100% 60%, 60% 100%, 0 100%); */
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* текст поверх фигуры */
+.gradient-border-about > * {
+  position: relative;
+  z-index: 1;
+}
+
+.gradient-border-about-figure {
+  background-color: #f6f6fe;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><polygon points='0,200 200,0 200,200' fill='%23dde5fa'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='60' fill='%23dde5fa'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right -40px top -40px, left -30px bottom -30px;
+  background-size: 260px 260px, 180px 180px;
+}
+
+.field-gradient {
+    padding: 4px;
+    border-radius: 12px;
+    background: linear-gradient(258deg, #fbd1b4, #f6ccf0, #cbc5f9);
+    transition: background 0.2s ease;
+}
+
+.field-gradient:focus-within {
+    background: linear-gradient(258deg, #cbc5f9, #f6ccf0, #fbd1b4);
+}
+
+.field-gradient .form-control,
+.field-gradient .form-select {
+    border: 0;
+    box-shadow: none;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.field-gradient .form-control:focus,
+.field-gradient .form-select:focus {
+    box-shadow: none;
+    background: #fff;
+}
+/* gradient-border */
+
+.gradient-border-about-figure a,
+.gradient-border-about-figure a:link,
+.gradient-border-about-figure a:visited,
+.gradient-border-about a,
+.gradient-border-about a:link,
+.gradient-border-about a:visited {
+    color: #052c65 !important;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.gradient-border-about-figure a:hover,
+.gradient-border-about-figure a:focus,
+.gradient-border-about-figure a:active,
+.gradient-border-about a:hover,
+.gradient-border-about a:focus,
+.gradient-border-about a:active {
+    color: #FF5722 !important;
+    text-decoration: none;
+}
+
+/* ============================================
+   .btn-link — кнопка, выглядящая как ссылка.
+   Используется в дереве market (.toggle-subcats) и в других местах.
+   Переопределение под палитру темы Index36 через её же CSS-переменные,
+   поэтому работает автоматически в тёмной и светлой темах.
+   ============================================ */
+.btn-link {
+  /* Толщина шрифта — как у обычных ссылок темы */
+  --bs-btn-font-weight: 500;
+
+  /* Обычный цвет — переменная темы --link-color.
+     Тёмная: #e9ecef, светлая: #212529 */
+  --bs-btn-color: var(--link-color);
+
+  /* Фон и рамка прозрачные */
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: transparent;
+
+  /* Hover-цвет — акцент темы (оранжевый --link-hover).
+     Единый для обеих тем. */
+  --bs-btn-hover-color: var(--link-hover);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-border-color: transparent;
+
+  /* Active (удержание кнопки) — тот же акцент, что и hover */
+  --bs-btn-active-color: var(--link-hover);
+  --bs-btn-active-bg: transparent;
+  --bs-btn-active-border-color: transparent;
+
+  /* Disabled — приглушённый текст темы */
+  --bs-btn-disabled-color: var(--text-muted);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: transparent;
+
+  /* Убираем внешнюю тень фокуса по умолчанию (синюю) */
+  --bs-btn-box-shadow: none;
+  --bs-btn-focus-shadow-rgb: none;
+
+  /* Ссылки в теме по умолчанию без подчёркивания — сохраняем это
+     и для кнопки-ссылки, чтобы шевроны и inline-кнопки выглядели
+     так же, как текст-ссылки. Подчёркивание появляется при наведении. */
+  text-decoration: none;
+
+  /* Плавный переход цвета при hover — как у ссылок темы */
+  transition: color 0.15s;
+}
+
+/* Фокус с клавиатуры — аккуратный outline цветом accent темы.
+   Работает и в тёмной, и в светлой схеме, потому что --accent
+   определена в обоих блоках :root/[data-bs-theme="dark"] и
+   [data-bs-theme="light"]. */
+.btn-link:focus-visible {
+  color: var(--bs-btn-color);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Наведение */
+.btn-link:hover {
+  color: var(--bs-btn-hover-color);
+  text-decoration: none;
+}
+
+/* Active (кнопка нажата) */
+.btn-link.active,
+.btn-link:active {
+  color: var(--bs-btn-active-color);
+}
+
+/* Disabled */
+.btn-link:disabled,
+.btn-link.disabled {
+  color: var(--bs-btn-disabled-color);
+  pointer-events: none;
+}
+/* ============================================================
+   ПОДЛОЖКА-ИКОНКА В ПАНЕЛЯХ САЙДБАРА
+   ============================================================
+   ВСЁ НАСТРАИВАЕТСЯ В БЛОКЕ :root НИЖЕ. Механику не трогать.
+   ============================================================ */
+:root {
+
+  /* ----------------------------------------------------------
+     ШАГ 1. ВЫБЕРИ УГОЛ ПАНЕЛИ.
+     Включи ровно ОДИН из четырёх вариантов ниже.
+     В выбранном варианте все 4 значения заданы явно,
+     в невыбранных ты их не пишешь — этот блок в :root
+     перезаписывается целиком, поэтому оставь только один.
+
+     ЛЕВЫЙ ВЕРХ:
+       --panel-icon-top:    0;
+       --panel-icon-right:  auto;
+       --panel-icon-bottom: auto;
+       --panel-icon-left:   0;
+
+     ПРАВЫЙ ВЕРХ:
+       --panel-icon-top:    0;
+       --panel-icon-right:  0;
+       --panel-icon-bottom: auto;
+       --panel-icon-left:   auto;
+
+     ЛЕВЫЙ НИЗ:            
+       --panel-icon-top:    auto;
+       --panel-icon-right:  auto;
+       --panel-icon-bottom: 0;
+       --panel-icon-left:   0;
+
+     ПРАВЫЙ НИЗ:
+       --panel-icon-top:    auto;
+       --panel-icon-right:  0;
+       --panel-icon-bottom: 0;
+       --panel-icon-left:   auto;
+     ---------------------------------------------------------- */
+       --panel-icon-top:    0;
+       --panel-icon-right:  auto;
+       --panel-icon-bottom: auto;
+       --panel-icon-left:   0;
+
+  /* ----------------------------------------------------------
+     ШАГ 2. СДВИГ ЗА УГОЛ.
+     Два числа: X (горизонталь), Y (вертикаль).
+     Процент считается от размера САМОЙ иконки.
+
+     Знаки ЗАВИСЯТ от угла из ШАГА 1:
+
+       левый верх  →  X отрицательный, Y отрицательный
+       правый верх →  X положительный, Y отрицательный
+       левый низ   →  X отрицательный, Y положительный
+       правый низ  →  X положительный, Y положительный
+
+     Правило знаков:
+       X: минус = влево за левый край, плюс = вправо за правый
+       Y: минус = вверх за верхний,    плюс = вниз за нижний
+
+     Насколько уходит:
+         0, 0    — прижата к углу, видна целиком
+        15, 15   — уголок торчит
+        30, 30   — четверть за краем
+        50, 50   — половина за краем
+        75, 75   — виден только кусочек
+
+     Сейчас: левый низ, четверть за краем.
+     ---------------------------------------------------------- */
+  --panel-icon-position: 30%, 30%;
+
+  /* ----------------------------------------------------------
+     ШАГ 3. РАЗМЕР.
+     clamp(минимум, плавно vw, максимум)
+
+       clamp(140px, 18vw, 200px) — как сейчас, адаптивно
+       clamp(200px, 25vw, 320px) — крупнее
+       clamp( 90px, 12vw, 140px) — мельче
+       250px                      — фиксированно
+     ---------------------------------------------------------- */
+  --panel-icon-size: clamp(140px, 18vw, 200px);
+
+  /* ----------------------------------------------------------
+     ШАГ 4. ПРОЗРАЧНОСТЬ (отдельно для каждой темы).
+
+       0.05 — еле видно
+       0.07 — текущее для тёмной
+       0.09 — текущее для светлой
+       0.15 — заметно
+     ---------------------------------------------------------- */
+  --panel-icon-opacity-dark:  0.07;  /* тёмная тема */
+  --panel-icon-opacity-light: 0.09;  /* светлая тема */
+}
+
+
+/* ============================================================
+   МЕХАНИКА — НЕ ТРОГАТЬ
+   ============================================================ */
+
+
+/* ------------------------------------------------------------
+   .panel-content — контейнер каждой панели сайдбара.
+   Задаёт контекст для абсолютного позиционирования иконки
+   и обрезает её по границам панели.
+   ------------------------------------------------------------ */
+.panel-content {
+  /* точка отсчёта для position: absolute у иконки */
+  position: relative;
+  /* всё, что вылезает за панель (в т.ч. иконка), — обрезается */
+  overflow: hidden;
+  /* изолирует z-index панели от соседних блоков страницы */
+  isolation: isolate;
+}
+
+
+/* ------------------------------------------------------------
+   .panel-content > * — всё содержимое панели
+   (списки меню, ссылки, блоки).
+   Поднимается над иконкой, чтобы она не мешала читать текст.
+   ------------------------------------------------------------ */
+.panel-content > * {
+  /* чтобы z-index сработал — нужен не-static position */
+  position: relative;
+  /* слой выше иконки (у иконки z-index: 0) */
+  z-index: 1;
+}
+
+
+/* ------------------------------------------------------------
+   .panel-content::before — сама подложка-иконка.
+   Псевдоэлемент: в HTML его нет, всё через content.
+   ------------------------------------------------------------ */
+.panel-content::before {
+  /* без content псевдоэлемент не отрисуется — оставить пустым */
+  content: "";
+
+  /* абсолютное позиционирование внутри .panel-content */
+  position: absolute;
+
+  /* угол панели — значения из :root (ШАГ 1) */
+  top:    var(--panel-icon-top);
+  right:  var(--panel-icon-right);
+  bottom: var(--panel-icon-bottom);
+  left:   var(--panel-icon-left);
+
+  /* цепочка шрифтов Font Awesome — подхватит любую из версий,
+     установленную в проекте (FA7, FA6, FA5) */
+  font-family: "Font Awesome 7 Free",
+               "Font Awesome 6 Free",
+               "Font Awesome 5 Free",
+               "FontAwesome";
+  /* Solid-начертание FA — так рисуются все иконки-глифы */
+  font-weight: 900;
+
+  /* размер иконки — из :root (ШАГ 3) */
+  font-size: var(--panel-icon-size);
+  /* межстрочный = 1, чтобы глиф не смещался по вертикали */
+  line-height: 1;
+
+  /* цвет — акцент темы (в тёмной светлый, в светлой тёмно-синий).
+     Автоматически меняется при смене data-bs-theme */
+  color: var(--accent);
+
+  /* плотность — из :root (ШАГ 4, тёмная тема) */
+  opacity: var(--panel-icon-opacity-dark);
+
+  /* сдвиг за угол — из :root (ШАГ 2) */
+  transform: translate(var(--panel-icon-position));
+
+  /* иконка декоративная: клики сквозь неё проходят к ссылкам */
+  pointer-events: none;
+  /* нельзя выделить мышью (двойной клик и т.п.) */
+  user-select: none;
+
+  /* слой ниже содержимого панели (у него z-index: 1) */
+  z-index: 0;
+}
+
+
+/* ------------------------------------------------------------
+   Светлая тема — своя прозрачность иконки,
+   потому что на светлом фоне низкая плотность читается хуже.
+   Значение берётся из :root (ШАГ 4).
+   ------------------------------------------------------------ */
+[data-bs-theme="light"] .panel-content::before {
+  opacity: var(--panel-icon-opacity-light);
+}
+
+
+/* ============================================================
+   ИКОНКИ КОНКРЕТНЫХ ПАНЕЛЕЙ
+   Каждая панель получает свой глиф.
+   Codepoints — Font Awesome Free (Solid).
+   Менять — только если хочешь другую иконку.
+   Код иконки берётся на fontawesome.com → Copy Unicode.
+   ============================================================ */
+#panel-market::before   { content: "\e066"; }  /* fa-store         */
+#panel-pages::before    { content: "\f5ac"; }  /* fa-pen-nib       */
+#panel-forums::before   { content: "\f086"; }  /* fa-comments      */
+#panel-users::before    { content: "\f509"; }  /* fa-users-gear    */
+#panel-plugins::before  { content: "\f12e"; }  /* fa-puzzle-piece  */
+#panel-elements::before { content: "\f61f"; }  /* fa-shapes        */
+
+/* ============================================================
+   Bootstrap .nav-tabs — переопределение под монохром темы.
+   Стиль совпадает с .search-target-tabs на главной:
+   без фонов, без рамок, активный таб — основной текст
+   + accent-полоса снизу.
+   Применяется ко всем .nav-tabs на сайте (search.tpl и др.).
+   ============================================================ */
+
+/* Контейнер вкладок — убираем нижнюю границу Bootstrap */
+.nav-tabs {
+  border-bottom: none;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+/* Каждый пункт — без стандартных Bootstrap-полей */
+.nav-tabs .nav-item {
+  margin-bottom: 0;
+}
+
+/* Ссылка-таб — базовое монохромное состояние */
+.nav-tabs .nav-link {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  outline: none;
+}
+
+/* Наведение — как .nav-menu a:hover в шапке */
+.nav-tabs .nav-link:hover,
+.nav-tabs .nav-link:focus {
+  color: var(--text-primary);
+  border-color: transparent;
+  border-bottom-color: var(--border-color);
+  background: transparent;
+}
+
+/* Активный таб — основной текст + accent-полоса снизу */
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-item.show .nav-link {
+  color: var(--text-primary);
+  font-weight: 600;
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--accent);
+}
+
+/* Фокус с клавиатуры — accent-outline как в .search-target-tabs */
+.nav-tabs .nav-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Bootstrap .nav-pills — монохром в стиле сайдбара.
+   Активный пил — как активная ссылка .sidebar .nav a.active:
+   фон var(--button-hover), основной текст, accent-полоса слева.
+   ============================================================ */
+
+/* Контейнер — убираем Bootstrap-зазор по умолчанию */
+.nav-pills {
+  gap: 0.35rem;
+}
+
+/* Обычная пилюля — нейтральный фон темы */
+.nav-pills .nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  background: var(--chip-bg);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+/* Светлая тема — тот же фон, что у .popular-chip */
+[data-bs-theme="light"] .nav-pills .nav-link {
+  background: #fffbd8;
+}
+
+/* Наведение — как .nav-menu a:hover и .sidebar .nav a:hover */
+.nav-pills .nav-link:hover,
+.nav-pills .nav-link:focus {
+  background: var(--button-hover);
+  color: var(--text-primary);
+  border: none;
+}
+
+/* Активная пилюля — как .sidebar .nav a.active */
+.nav-pills .nav-link.active,
+.nav-pills .nav-item.show .nav-link {
+  background: var(--button-hover);
+  color: var(--text-primary);
+  font-weight: 600;
+  border-left: 3px solid var(--accent);
+  /* компенсируем толщину полосы, чтобы текст не съехал */
+  padding-left: calc(0.9rem - 3px);
+}
+
+/* Активная при наведении — не меняем */
+.nav-pills .nav-link.active:hover,
+.nav-pills .nav-link.active:focus {
+  background: var(--button-hover);
+  color: var(--text-primary);
+}
+
+/* Иконки внутри пилюль — наследуют цвет текста */
+.nav-pills .nav-link i {
+  color: inherit;
+}
+
+/* Счётчик-бейдж внутри пилюли — приглушённый на обычной */
+.nav-pills .nav-link .badge {
+  background: var(--button-hover) !important;
+  color: var(--text-secondary) !important;
+  font-weight: 600;
+}
+
+/* На активной — чуть выделяется, но остаётся в монохроме */
+.nav-pills .nav-link.active .badge {
+  background: var(--accent) !important;
+  color: #16191d !important;
+}
+
+/* Фокус с клавиатуры — accent-outline для доступности */
+.nav-pills .nav-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Селектор области поиска — монохром в стиле темы.
+   Активный таб: основной текст + accent-полоса снизу,
+   как .nav-menu li.active > a в шапке.
+   ============================================================ */
+.search-target-tabs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.search-target-tabs .nav-item {
+  display: flex;
+  align-items: center;
+}
+
+.search-target-tabs .nav-link {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  outline: none;
+}
+
+.search-target-tabs .nav-link:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--border-color);
+}
+
+.search-target-tabs .nav-link.active {
+  color: var(--text-primary);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+  background: transparent;
+}
+
+.search-target-tabs .nav-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Популярные запросы — те же монохромные чипсы,
+   что и .chip в сайдбаре.
+   ============================================================ */
+.popular-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  border-radius: 8px;
+  background: var(--chip-bg);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+/* Светлая тема — свой фон чипса */
+[data-bs-theme="light"] .popular-chip {
+  background: #fffbd8;
+}
+.popular-chip:hover {
+  background: var(--button-hover);
+  color: var(--text-primary);
+}
+
+.search-highlight {
+  font-weight: bold;
+    padding-top: 2px;
+    padding-right: 2px;
+    padding-bottom: 2px;
+    padding-left: 2px;
+  color: #055160 !important;
+  background-color: #cff4fc !important;
+  border-radius: 5px;
+}
+/* Вложенный уровень дерева для дочерних элементов списка.var()
+   Вертикальная линия слева показывает принадлежность
+   к раскрытой родительской категории. */
+.nav.flex-column.border-tree {
+  border-left: 1px solid var(--border-color, #dee2e6);
+  padding-left: 0.35rem !important;
+  margin-left: 1.3rem;
+}
+.cotcp-bi-grid-3x3-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2zM1 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V7zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V7zM1 12a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2z'/></svg>") center / contain no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2zM1 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V7zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V7zM1 12a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2z'/></svg>") center / contain no-repeat;
+}
+
+.cotcp-bi-window-fullscreen-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 3.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m1.5 0a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m1 .5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1'/><path d='M.5 1a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5v-13a.5.5 0 0 0-.5-.5zM1 5V2h14v3zm0 1h14v8H1z'/></svg>") center / contain no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 3.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m1.5 0a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m1 .5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1'/><path d='M.5 1a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5v-13a.5.5 0 0 0-.5-.5zM1 5V2h14v3zm0 1h14v8H1z'/></svg>") center / contain no-repeat;
+}
+
+.cotcp-bi-layout-sidebar-inset-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M14 2a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM2 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2z'/><path d='M3 5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'/></svg>") center / contain no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M14 2a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM2 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2z'/><path d='M3 5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'/></svg>") center / contain no-repeat;
+}
+
+/* ============================================================
+ * CotCP — современный чекбокс (без JS, только CSS)
+ * ============================================================ */
+
+/* Скрываем нативный input, но оставляем доступным для клавиатуры */
+.cotcp-checkbox {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+}
+
+/* Видимая «коробка» */
+.cotcp-checkbox-label {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border: 2px solid var(--bs-border-color, #adb5bd);
+	border-radius: 6px;
+	background: var(--bs-body-bg, #fff);
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+	position: relative;
+	vertical-align: middle;
+	user-select: none;
+}
+
+/* Ховер */
+.cotcp-checkbox-label:hover {
+	border-color: var(--bs-primary, #0d6efd);
+}
+
+/* Фокус с клавиатуры */
+.cotcp-checkbox:focus-visible + .cotcp-checkbox-label {
+	box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+}
+
+/* Состояние «отмечено» */
+.cotcp-checkbox:checked + .cotcp-checkbox-label {
+	background: var(--bs-primary, #0d6efd);
+	border-color: var(--bs-primary, #0d6efd);
+}
+
+/* Галочка внутри — рисуем через ::after */
+.cotcp-checkbox:checked + .cotcp-checkbox-label::after {
+	content: "";
+	display: block;
+	width: 5px;
+	height: 10px;
+	border: solid #fff;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg) translate(-1px, -1px);
+}
+
+/* Тёмная тема */
+[data-bs-theme="dark"] .cotcp-checkbox-label {
+	border-color: #495057;
+	background: #212529;
+}
+[data-bs-theme="dark"] .cotcp-checkbox-label:hover {
+	border-color: var(--bs-primary, #0d6efd);
+}
+[data-bs-theme="dark"] .cotcp-checkbox:checked + .cotcp-checkbox-label {
+	background: var(--bs-primary, #0d6efd);
+	border-color: var(--bs-primary, #0d6efd);
+}
+#cotcp-help-block.alert {
+    border-left: 4px solid #0d6efd !important;
+}
+
+/* ============================================
+   НАЧАЛО (BEGIN: SECTION) В admin.extensions.tpl
+   ============================================ */
+/* ============================================
+   ДЕСКТОП — списком с grid-сеткой на 7 колонок
+   ============================================ */
+
+/* контейнер всего списка — отступ сверху */
+.ext-list{
+  /* отступ контейнера от предыдущего блока */
+  margin-top:1rem;
+}
+
+/* шапка списка — grid-сетка 7 колонок */
+.ext-list-head{
+  /* сетка */
+  display:grid;
+  /* 7 колонок: иконка, имя, код, версия, части, статус, действия */
+  grid-template-columns:56px minmax(0,3fr) minmax(0,2fr) minmax(0,2fr) 90px 130px 200px;
+  /* зазор между ячейками */
+  gap:16px;
+  /* вертикальное выравнивание по центру */
+  align-items:center;
+  /* внутренние отступы */
+  padding:10px 16px;
+  /* отступ снизу до первой строки */
+  margin-bottom:4px;
+  /* мелкий шрифт */
+  font-size:.72rem;
+  /* полужирный */
+  font-weight:700;
+  /* разрядка букв */
+  letter-spacing:.08em;
+  /* заглавные буквы */
+  text-transform:uppercase;
+  /* приглушённый цвет текста */
+  color:var(--text-muted);
+}
+
+/* строка расширения — grid-сетка с теми же 7 колонками */
+.ext-row{
+  /* сетка */
+  display:grid;
+  /* те же 7 колонок, что и в шапке */
+  grid-template-columns:56px minmax(0,3fr) minmax(0,2fr) minmax(0,2fr) 90px 130px 200px;
+  /* зазор между ячейками */
+  gap:16px;
+  /* выравнивание по центру по вертикали */
+  align-items:center;
+  /* внутренние отступы */
+  padding:14px 16px;
+  /* скругление углов */
+  border-radius:12px;
+  /* фон из переменной темы */
+  background:var(--bg-secondary);
+  /* отступ между строками */
+  margin-bottom:6px;
+  /* плавный переход фона и тени */
+  transition:background .15s, box-shadow .15s;
+}
+
+/* подсветка строки при наведении */
+.ext-row:hover{
+  /* фон при ховере */
+  background:var(--button-hover);
+  /* тень при ховере */
+  box-shadow:0 2px 12px rgba(0,0,0,.08);
+}
+
+/* заголовок категории (режим sort=cat) */
+.ext-cat{
+  /* внутренние отступы */
+  padding:14px 16px 8px;
+  /* мелкий шрифт */
+  font-size:.72rem;
+  /* полужирный */
+  font-weight:700;
+  /* разрядка букв */
+  letter-spacing:.08em;
+  /* заглавные буквы */
+  text-transform:uppercase;
+  /* приглушённый цвет */
+  color:var(--text-muted);
+  /* flex для иконки и текста */
+  display:flex;
+  /* вертикальное выравнивание */
+  align-items:center;
+  /* зазор между иконкой и текстом */
+  gap:8px;
+}
+
+/* иконка внутри заголовка категории */
+.ext-cat i{
+  /* акцентный цвет */
+  color:var(--accent);
+}
+
+/* строка ошибки расширения */
+.ext-err{
+  /* внутренние отступы */
+  padding:14px 16px;
+  /* скругление */
+  border-radius:12px;
+  /* фон как у строк */
+  background:var(--bg-secondary);
+  /* красный текст ошибки */
+  color:var(--bs-danger);
+  /* отступ между ошибками */
+  margin-bottom:6px;
+  /* мелкий шрифт */
+  font-size:.85rem;
+}
+
+/* контейнер иконки расширения */
+.ext-icon{
+  /* ширина */
+  width:44px;
+  /* высота */
+  height:44px;
+  /* flex для центрирования содержимого */
+  display:flex;
+  /* центрирование по вертикали */
+  align-items:center;
+  /* центрирование по горизонтали */
+  justify-content:center;
+  /* фон под иконку */
+  background:var(--bg-tertiary);
+  /* скругление */
+  border-radius:10px;
+  /* не сжимается в grid */
+  flex-shrink:0;
+}
+
+/* картинка внутри иконки */
+.ext-icon img{
+  /* макс ширина */
+  max-width:30px;
+  /* макс высота */
+  max-height:30px;
+  /* вписать без искажений */
+  object-fit:contain;
+}
+
+/* fontawesome-иконка (фолбэк) */
+.ext-icon i{
+  /* размер */
+  font-size:1.4rem;
+  /* приглушённый цвет */
+  color:var(--text-secondary);
+}
+
+/* название расширения — ссылка */
+.ext-name{
+  /* полужирный */
+  font-weight:600;
+  /* основной цвет текста */
+  color:var(--text-primary);
+  /* без подчёркивания */
+  text-decoration:none;
+  /* блочный — на всю ширину ячейки */
+  display:block;
+  /* межстрочный интервал */
+  line-height:1.3;
+}
+
+/* название при наведении */
+.ext-name:hover{
+  /* акцентный цвет */
+  color:var(--accent);
+}
+
+/* описание расширения — обрезка до 2 строк */
+.ext-desc{
+  /* мелкий шрифт */
+  font-size:.78rem;
+  /* приглушённый цвет */
+  color:var(--text-muted);
+  /* межстрочный интервал */
+  line-height:1.4;
+  /* отступ от названия */
+  margin-top:3px;
+  /* для line-clamp нужен -webkit-box */
+  display:-webkit-box;
+  /* ограничить 2 строками */
+  -webkit-line-clamp:2;
+  /* вертикальное направление */
+  -webkit-box-orient:vertical;
+  /* скрыть всё, что не влезло */
+  overflow:hidden;
+}
+
+/* код расширения — плашка */
+.ext-code{
+  /* мелкий шрифт */
+  font-size:.78rem;
+  /* вторичный цвет текста */
+  color:var(--text-secondary);
+  /* фон плашки */
+  background:var(--bg-tertiary);
+  /* внутренние отступы */
+  padding:3px 8px;
+  /* скругление */
+  border-radius:6px;
+  /* inline-block, чтобы плашка не растягивалась */
+  display:inline-block;
+  /* не шире ячейки */
+  max-width:100%;
+  /* обрезка при переполнении */
+  overflow:hidden;
+  /* многоточие */
+  text-overflow:ellipsis;
+  /* в одну строку */
+  white-space:nowrap;
+}
+
+/* версия расширения */
+.ext-ver{
+  /* чуть крупнее базового */
+  font-size:.85rem;
+  /* вторичный цвет */
+  color:var(--text-secondary);
+}
+
+/* части — label и число в одну строку (desktop) */
+.ext-parts{
+  /* flex-строка */
+  display:inline-flex;
+  /* выравнивание по центру */
+  align-items:center;
+  /* зазор между label и числом */
+  gap:6px;
+  /* размер шрифта */
+  font-size:.85rem;
+  /* вторичный цвет */
+  color:var(--text-secondary);
+}
+
+/* бейдж с числом частей */
+.ext-parts-num{
+  /* inline-flex для центрирования числа */
+  display:inline-flex;
+  /* центр по вертикали */
+  align-items:center;
+  /* центр по горизонтали */
+  justify-content:center;
+  /* минимальная ширина */
+  min-width:24px;
+  /* высота */
+  height:24px;
+  /* горизонтальные отступы */
+  padding:0 8px;
+  /* скругление */
+  border-radius:8px;
+  /* фон */
+  background:var(--bg-tertiary);
+  /* полужирный */
+  font-weight:600;
+  /* мелкий шрифт */
+  font-size:.78rem;
+  /* основной цвет */
+  color:var(--text-primary);
+}
+
+/* статус расширения */
+.ext-status{
+  /* размер шрифта */
+  font-size:.8rem;
+  /* полужирный */
+  font-weight:600;
+}
+
+/* панель действий — flex-ряд кнопок */
+.ext-actions{
+  /* flex */
+  display:flex;
+  /* зазор между кнопками */
+  gap:4px;
+  /* прижать к правому краю */
+  justify-content:flex-end;
+  /* перенос при нехватке места */
+  flex-wrap:wrap;
+}
+
+/* кнопка действия — квадрат 34×34 */
+.ext-actions .btn{
+  /* ширина */
+  width:34px;
+  /* высота */
+  height:34px;
+  /* без внутренних отступов */
+  padding:0;
+  /* inline-flex для центрирования иконки */
+  display:inline-flex;
+  /* центр по вертикали */
+  align-items:center;
+  /* центр по горизонтали */
+  justify-content:center;
+  /* скругление */
+  border-radius:8px;
+}
+
+/* подпись поля — видна только на мобильном */
+.ext-mobile-label{
+  /* по умолчанию скрыта */
+  display:none;
+  /* размер шрифта */
+  font-size:.7rem;
+  /* полужирный */
+  font-weight:700;
+  /* разрядка */
+  letter-spacing:.06em;
+  /* заглавные буквы */
+  text-transform:uppercase;
+  /* приглушённый цвет */
+  color:var(--text-muted);
+  /* отступ до значения */
+  margin-bottom:2px;
+}
+
+/* ============================================
+   МОБИЛЬНАЯ (<=991.98px)
+   Строка — flex с переносом.
+   Каждое поле — на всю ширину: label и значение в одну строку.
+   ============================================ */
+@media (max-width:991.98px){
+
+  /* шапка списка скрыта */
+  .ext-list-head{
+    /* скрыть */
+    display:none;
+  }
+
+  /* строка — flex с переносом */
+  .ext-row{
+    /* flex-контейнер */
+    display:flex;
+    /* перенос на новую строку */
+    flex-wrap:wrap;
+    /* зазор между блоками */
+    gap:10px;
+    /* внутренние отступы */
+    padding:14px;
+  }
+
+  /* иконка — фиксированная ширина в первой строке */
+  .ext-row > .ext-icon{
+    /* ширина не сжимается и не растягивается */
+    flex:0 0 52px;
+  }
+
+  /* название — занимает остаток первой строки */
+  .ext-row > .ext-name-cell{
+    /* ширина = вся оставшаяся от иконки */
+    flex:1 1 calc(100% - 62px);
+    /* позволяет сжиматься ниже контента */
+    min-width:0;
+  }
+
+  /* код/версия/части/статус — flex-строка: label + значение рядом */
+  .ext-row > .ext-code-cell,
+  .ext-row > .ext-ver-cell,
+  .ext-row > .ext-parts-cell,
+  .ext-row > .ext-status-cell{
+    /* flex, чтобы label и значение были в одной строке */
+    display:flex;
+    /* центр по вертикали */
+    align-items:center;
+    /* перенос если не влезло */
+    flex-wrap:wrap;
+    /* зазор label и значения */
+    gap:6px;
+    /* на всю ширину строки */
+    flex:1 1 100%;
+    /* разрешить сжатие */
+    min-width:0;
+  }
+
+  /* панель действий — на всю ширину, отделена линией */
+  .ext-row > .ext-actions{
+    /* на всю ширину */
+    flex:1 1 100%;
+    /* кнопки слева */
+    justify-content:flex-start;
+    /* отступ сверху */
+    padding-top:6px;
+    /* разделительная линия */
+    border-top:1px solid var(--border-color);
+  }
+
+  /* подписи полей показаны */
+  .ext-mobile-label{
+    /* показать */
+    display:block;
+    /* без нижнего отступа — он не нужен в flex-строке */
+    margin-bottom:0;
+  }
+
+  /* кнопки — с текстом-подписью */
+  .ext-actions .btn{
+    /* авто-ширина по содержимому */
+    width:auto;
+    /* минимальная ширина */
+    min-width:36px;
+    /* горизонтальные отступы */
+    padding:0 10px;
+    /* высота */
+    height:36px;
+  }
+}
+
+/* 1) слова внутри спан не переносятся */
+.ext-status-cell > span {
+    white-space: nowrap;
+}
+
+/* 2) label и спан не расходятся по flex-линиям */
+.ext-status-cell {
+    flex-wrap: nowrap;
+}
+/* ============================================
+   КОНЕЦ (END: SECTION) admin.extensions.tpl
+   ============================================ */
+   
+.form-select-auto { width: fit-content; max-width: 100%; }
