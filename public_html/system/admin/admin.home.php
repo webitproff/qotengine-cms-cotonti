@@ -42,7 +42,6 @@ if (Cot::$cfg['check_updates']) {
             curl_setopt($curl, CURLOPT_USERAGENT, $userAgent);
 			curl_setopt($curl, CURLOPT_RETURNTRANSFER, TRUE);
             $updateInfo = curl_exec($curl);
-			curl_close($curl);
 		}
         if ($updateInfo) {
             $updateInfo = json_decode($updateInfo, TRUE);

@@ -389,9 +389,9 @@ function cot_config_parse($info_cfg)
 					'name' => $i,
 					'order' => trim($line[0]),
 					'type' => $line['Type'],
-					'variants' => $line[2],
-					'default' => $line[3],
-					'text' => trim($line[4])
+					'variants' => $line[2] ?? '',
+					'default' => $line[3] ?? '',
+					'text' => trim($line[4] ?? '')
 				];
 			}
 		}
