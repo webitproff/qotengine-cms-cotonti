@@ -16,7 +16,6 @@
 !/datas/users/index.html
 /js/source/node_modules/*
 .DS_Store
-.htaccess
 .tags
 .tags_sorted_by_file
 *.sublime*
