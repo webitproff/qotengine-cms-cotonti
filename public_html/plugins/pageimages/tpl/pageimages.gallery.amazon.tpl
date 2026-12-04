@@ -1,4 +1,3 @@
-<!-- BEGIN: MAIN -->
 <!--
 /**
  * Page images (cover, photo tiles, slider) plugin for Cotonti v1.+, PHP v8.5+, MySQL-8.4+
@@ -24,6 +23,7 @@
  * @license BSD
  */
 -->
+<!-- BEGIN: MAIN -->
 <div class="pim-amazon pim-gallery-{GAL_CODE}" data-pim-bind="{GAL_BIND}" data-pim-amazon tabindex="0" role="region" aria-roledescription="carousel">
 	<!-- IF {GAL_COUNT} > 1 -->
 	<div class="pim-amazon-rail" data-pim-thumbs role="tablist" aria-orientation="vertical">

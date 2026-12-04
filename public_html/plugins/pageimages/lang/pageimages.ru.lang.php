@@ -12,7 +12,7 @@
  * Date: Dec 2, 2026
  *
  * @package pageimages
- * @version 1.1.0
+ * @version 1.2.0
  * @author webitproff
  * @copyright Copyright (c) webitproff 2026 | https://github.com/webitproff
  * @license BSD
@@ -78,6 +78,7 @@ $L['pageimages_err_heic_unsupported'] = 'HEIC/HEIF не поддерживает
 $L['pageimages_err_no_webp'] = 'На сервере нет поддержки WebP (GD).';
 $L['pageimages_err_quota'] = 'Лимит достигнут: максимум %d изображений этого типа.';
 $L['pageimages_err_rate'] = 'Слишком много загрузок. Повторите позже.';
+$L['pageimages_err_drafts'] = 'Слишком много несохранённых изображений. Сохраните форму или повторите позже.';
 $L['pageimages_err_busy'] = 'Сервер занят, повторите через несколько секунд.';
 $L['pageimages_err_save_failed'] = 'Не удалось сохранить изображение.';
 $L['pageimages_err_bad_type'] = 'Неизвестный тип изображения.';
@@ -207,3 +208,28 @@ $L['cfg_max_tiles_hint'] = 'Для типов с видом «плитка» и�
 $L['cfg_max_slider'] = 'Максимум картинок для слайдера';
 $L['cfg_max_slider_hint'] = 'Для типов с видом «слайдер» и более чем одной картинкой. 0 = брать число из самого типа. Импорт из attacher этот предел не учитывает';
 $L['pageimages_types_cfg_note'] = 'Для типов с несколькими картинками число картинок берётся из настроек плагина (плитки и слайдер), если там указано больше 0. У обложки всегда одна картинка. Импорт из attacher предел не учитывает.';
+
+// 1.2.0: upload by URL (edit form only)
+$L['pageimages_url_label'] = 'Ссылка на изображение';
+$L['pageimages_url_placeholder'] = 'или вставьте ссылку на картинку: https://…';
+$L['pageimages_url_button'] = 'Загрузить по ссылке';
+$L['pageimages_js_urlbad'] = 'Введите корректную ссылку (https://…)';
+$L['pageimages_js_fetching'] = 'Скачиваем…';
+$L['pageimages_err_url_bad'] = 'Некорректная ссылка. Нужен адрес вида https://example.com/image.jpg без логина и пароля.';
+$L['pageimages_err_url_http'] = 'Разрешены только ссылки https://.';
+$L['pageimages_err_url_port'] = 'Разрешены только стандартные порты (80 и 443).';
+$L['pageimages_err_url_private'] = 'Не удалось получить изображение по этой ссылке.';
+$L['pageimages_err_url_dns'] = 'Не удалось получить изображение по этой ссылке.';
+$L['pageimages_err_url_fetch'] = 'Не удалось получить изображение по этой ссылке.';
+$L['pageimages_err_url_redirect'] = 'Не удалось получить изображение по этой ссылке.';
+$L['pageimages_err_url_timeout'] = 'Сервер изображения отвечает слишком долго.';
+$L['pageimages_err_url_http_code'] = 'Сервер изображения ответил с ошибкой (HTTP %d).';
+$L['pageimages_err_url_nocurl'] = 'На сервере нет расширения cURL.';
+$L['pageimages_err_url_disabled'] = 'Загрузка по ссылке отключена.';
+$L['pageimages_err_url_edit_only'] = 'Загрузка по ссылке доступна только при редактировании сохранённой страницы.';
+$L['cfg_url_upload'] = 'Загрузка картинки по ссылке (только форма редактирования)';
+$L['cfg_url_upload_hint'] = 'Сервер скачивает картинку сам: только публичные адреса, привязка IP, лимит размера, повторная проверка редиректов. В форме добавления страницы недоступно.';
+$L['cfg_url_http'] = 'Разрешить и http:// ссылки';
+$L['cfg_url_http_hint'] = 'По умолчанию только https://.';
+$L['cfg_url_per_hour'] = 'Загрузок по ссылке на пользователя в час';
+$L['cfg_url_per_hour_hint'] = '0 = без ограничения.';

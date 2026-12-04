@@ -1,4 +1,3 @@
-<!-- BEGIN: MAIN -->
 <!--
 /**
  * Market images (cover, photo tiles, slider) plugin for Cotonti v1.+, PHP v8.5+, MySQL-8.4+
@@ -22,6 +21,7 @@
  * @license BSD
  */
 -->
+<!-- BEGIN: MAIN -->
 <div class="mim" data-mim="{MIM_CONFIG}">
 	<!-- IF {MIM_DRAFT} --><input type="hidden" name="mimg_draft" value="{MIM_DRAFT}"><!-- ENDIF -->
 

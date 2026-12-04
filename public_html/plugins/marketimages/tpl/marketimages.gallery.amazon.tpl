@@ -1,4 +1,3 @@
-<!-- BEGIN: MAIN -->
 <!--
 /**
  * Market images (cover, photo tiles, slider) plugin for Cotonti v1.+, PHP v8.5+, MySQL-8.4+
@@ -24,6 +23,7 @@
  * @license BSD
  */
 -->
+<!-- BEGIN: MAIN -->
 <div class="mim-amazon mim-gallery-{GAL_CODE}" data-mim-bind="{GAL_BIND}" data-mim-amazon tabindex="0" role="region" aria-roledescription="carousel">
 	<!-- IF {GAL_COUNT} > 1 -->
 	<div class="mim-amazon-rail" data-mim-thumbs role="tablist" aria-orientation="vertical">

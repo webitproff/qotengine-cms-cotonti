@@ -5,7 +5,7 @@ Code=pageimages
 Name=Page Images (cover, tiles, slider)
 Category=files-media
 Description=Images for pages of the page module: cover, photo tiles and slider with lightbox. Crop in browser, WebP conversion, own DB tables
-Version=1.1.0
+Version=1.3.1
 Date=2026-12-02
 Author=webitproff
 Copyright=Copyright (c) webitproff 2026
@@ -27,12 +27,15 @@ max_megapixels=04:select:12,24,36,48,64,100:64:Max resolution of the source imag
 thumb_size=05:string::320:Thumbnail size, longest side (px). 0 = no thumbnails
 uploads_per_hour=06:string::60:Max uploads per user per hour (0 = unlimited)
 upload_dir=07:string::attach_pages:Upload directory (relative to the site root, letters, digits, _ - / only)
-use_imagick=08:radio:0:1:1:Use Imagick (if installed) for formats GD cannot read (HEIC/HEIF, AVIF, TIFF)
-load_css=09:radio:0:1:1:Load plugin CSS on every page
+use_imagick=08:radio:0,1:1:Use Imagick (if installed) for formats GD cannot read (HEIC/HEIF, AVIF, TIFF)
+load_css=09:radio:0,1:1:Load plugin CSS on every page
 gallery_tags=10:select:detail,always,never:detail:Build gallery HTML tags (GALLERY, GALLERY_TILES ...) on: the page itself only (detail) / every page-tag set, e.g. lists (always) / never (use the functions)
-fancybox=11:radio:0:1:1:Bind the Fancybox lightbox to gallery images (Fancybox must be connected by the theme; turn off if the theme already binds [data-fancybox])
+fancybox=11:radio:0,1:1:Bind the Fancybox lightbox to gallery images (Fancybox must be connected by the theme; turn off if the theme already binds [data-fancybox])
 max_tiles=12:string::24:Max number of images for photo tiles (types with the view tiles / amazon and more than 1 image). 0 = use the number set in the image type. Imports ignore this limit
 max_slider=13:string::12:Max number of images for the slider (types with the view carousel and more than 1 image). 0 = use the number set in the image type. Imports ignore this limit
+url_upload=14:radio:0,1:1:Allow adding an image by URL in the EDIT form of a page (not in the add form)
+url_http=15:radio:0,1:0:Also allow plain http:// links (default: https only)
+url_per_hour=16:string::20:Max downloads by URL per user per hour (0 = unlimited)
 [END_COT_EXT_CONFIG]
 ==================== */
 
@@ -46,10 +49,10 @@ max_slider=13:string::12:Max number of images for the slider (types with the vie
  *
  * Source and updates   https://github.com/webitproff/pageimages-cotonti
  *
- * Date: Dec 2, 2026
+ * Date: Dec 3, 2026
  *
  * @package pageimages
- * @version 1.1.0
+ * @version 1.2.0
  * @author webitproff
  * @copyright Copyright (c) webitproff 2026 | https://github.com/webitproff
  * @license BSD

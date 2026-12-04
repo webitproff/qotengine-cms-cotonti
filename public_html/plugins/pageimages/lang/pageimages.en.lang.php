@@ -12,7 +12,7 @@
  * Date: Dec 2, 2026
  *
  * @package pageimages
- * @version 1.1.0
+ * @version 1.2.0
  * @author webitproff
  * @copyright Copyright (c) webitproff 2026 | https://github.com/webitproff
  * @license BSD
@@ -78,6 +78,7 @@ $L['pageimages_err_heic_unsupported'] = 'HEIC/HEIF is not supported by this serv
 $L['pageimages_err_no_webp'] = 'The server has no WebP support (GD).';
 $L['pageimages_err_quota'] = 'Limit reached: max %d images of this type.';
 $L['pageimages_err_rate'] = 'Too many uploads. Try again later.';
+$L['pageimages_err_drafts'] = 'Too many unsaved images. Save the form or try later.';
 $L['pageimages_err_busy'] = 'The server is busy, try again in a moment.';
 $L['pageimages_err_save_failed'] = 'The image could not be saved.';
 $L['pageimages_err_bad_type'] = 'Unknown image type.';
@@ -207,3 +208,28 @@ $L['cfg_max_tiles_hint'] = 'For types with the view tiles / amazon and more than
 $L['cfg_max_slider'] = 'Max number of images for the slider';
 $L['cfg_max_slider_hint'] = 'For types with the view carousel and more than one image. 0 = use the number set in the type itself. The import from attacher ignores this limit';
 $L['pageimages_types_cfg_note'] = 'For types with several images the number comes from the plugin settings (tiles and slider) when it is above 0. A cover always has one image. The import from attacher ignores the limit.';
+
+// 1.2.0: upload by URL (edit form only)
+$L['pageimages_url_label'] = 'Image URL';
+$L['pageimages_url_placeholder'] = 'or paste an image link: https://…';
+$L['pageimages_url_button'] = 'Upload from URL';
+$L['pageimages_js_urlbad'] = 'Enter a valid link (https://…)';
+$L['pageimages_js_fetching'] = 'Downloading…';
+$L['pageimages_err_url_bad'] = 'Invalid link. Use an address like https://example.com/image.jpg without a login and password.';
+$L['pageimages_err_url_http'] = 'Only https:// links are allowed.';
+$L['pageimages_err_url_port'] = 'Only the standard ports (80 and 443) are allowed.';
+$L['pageimages_err_url_private'] = 'Could not get an image from this link.';
+$L['pageimages_err_url_dns'] = 'Could not get an image from this link.';
+$L['pageimages_err_url_fetch'] = 'Could not get an image from this link.';
+$L['pageimages_err_url_redirect'] = 'Could not get an image from this link.';
+$L['pageimages_err_url_timeout'] = 'The image server takes too long to respond.';
+$L['pageimages_err_url_http_code'] = 'The image server answered with an error (HTTP %d).';
+$L['pageimages_err_url_nocurl'] = 'The cURL extension is missing on the server.';
+$L['pageimages_err_url_disabled'] = 'Upload by URL is turned off.';
+$L['pageimages_err_url_edit_only'] = 'Upload by URL is available only when editing a saved page.';
+$L['cfg_url_upload'] = 'Upload an image by URL (edit form only)';
+$L['cfg_url_upload_hint'] = 'The server downloads the image itself: public addresses only, IP pinning, size limit, redirects re-checked. Not available in the add-page form.';
+$L['cfg_url_http'] = 'Also allow http:// links';
+$L['cfg_url_http_hint'] = 'Default: https:// only.';
+$L['cfg_url_per_hour'] = 'Downloads by URL per user per hour';
+$L['cfg_url_per_hour_hint'] = '0 = unlimited.';

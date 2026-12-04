@@ -1,0 +1,1 @@
+Object.defineProperty(window,Symbol.toStringTag,{value:'Window',configurable:true,writable:true});

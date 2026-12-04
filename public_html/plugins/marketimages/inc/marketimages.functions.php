@@ -101,17 +101,25 @@ function cot_marketimages_ensure_dir(): bool
         return false;
     }
     $htaccess = $abs . '/.htaccess';
-    if (!is_file($htaccess)) {
-        $rules = "# marketimages: only static WebP images are served from here\n"
-            . "Options -Indexes -ExecCGI\n"
+    $current = is_file($htaccess) ? (string) @file_get_contents($htaccess) : '';
+    // write when missing or when it is our own older version (a customised file is never touched)
+    if ($current === '' || (str_contains($current, 'marketimages: only static WebP') && !str_contains($current, 'marketimages-htaccess v2'))) {
+        $rules = "# marketimages-htaccess v2: only static WebP images are served from here\n"
+            . "Options -Indexes -ExecCGI -MultiViews\n"
             . "<IfModule mod_php.c>\n  php_flag engine off\n</IfModule>\n"
             . "<IfModule mod_php7.c>\n  php_flag engine off\n</IfModule>\n"
             . "RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar\n"
-            . "<FilesMatch \"(?i)\\.(php[0-9]?|phtml|phar|pht|cgi|pl|py|sh|html?|js|svg)$\">\n"
+            . "# deny everything, then allow only <name>.webp\n"
+            . "<FilesMatch \".*\">\n"
             . "  <IfModule mod_authz_core.c>\n    Require all denied\n  </IfModule>\n"
             . "  <IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n  </IfModule>\n"
             . "</FilesMatch>\n"
+            . "<FilesMatch \"(?i)^[a-z0-9_\\-]+\\.webp$\">\n"
+            . "  <IfModule mod_authz_core.c>\n    Require all granted\n  </IfModule>\n"
+            . "  <IfModule !mod_authz_core.c>\n    Order allow,deny\n    Allow from all\n  </IfModule>\n"
+            . "</FilesMatch>\n"
             . "<IfModule mod_headers.c>\n  Header set X-Content-Type-Options \"nosniff\"\n"
+            . "  Header set Content-Security-Policy \"default-src 'none'; img-src 'self'; sandbox\"\n"
             . "  Header set Cache-Control \"public, max-age=31536000, immutable\"\n</IfModule>\n";
         @file_put_contents($htaccess, $rules);
     }
@@ -735,6 +743,39 @@ function cot_marketimages_can_row(array $row): bool
         && cot_marketimages_can_manage(0, (string) $row['mim_token']);
 }
 
+/**
+ * Drops the static page cache of an item (item page, its category list, the index) the way the core does it after
+ * an item change (Cot::$cache->static->clearByUri), so visitors do not see an old gallery. Only if the core cache is
+ * enabled for the module ("cache_market", "cache_index"). Drafts (id 0) have no public page. Once per request and item.
+ */
+function cot_marketimages_purge_cache(int $itemId): void
+{
+    static $done = [];
+    if ($itemId < 1 || isset($done[$itemId]) || empty(Cot::$cache) || empty(Cot::$cache->static)) {
+        return;
+    }
+    $done[$itemId] = true;
+    $byItem = !empty(Cot::$cfg['cache_market']);
+    $byIndex = !empty(Cot::$cfg['cache_index']);
+    if (!$byItem && !$byIndex) {
+        return;
+    }
+    try {
+        if ($byItem && function_exists('cot_market_url')) {
+            $r = Cot::$db->query('SELECT fieldmrkt_id, fieldmrkt_cat, fieldmrkt_alias FROM ' . Cot::$db->market . ' WHERE fieldmrkt_id = ?', [$itemId])->fetch();
+            if ($r) {
+                Cot::$cache->static->clearByUri(cot_market_url($r));
+                Cot::$cache->static->clearByUri(cot_url('market', ['c' => $r['fieldmrkt_cat']]));
+            }
+        }
+        if ($byIndex) {
+            Cot::$cache->static->clear('index');
+        }
+    } catch (Throwable $e) {
+        error_log('marketimages purge cache: ' . $e->getMessage());
+    }
+}
+
 /* ============================================================================
  * Changes: delete, primary, order, caption
  * ========================================================================== */
@@ -770,6 +811,7 @@ function cot_marketimages_delete(int $id, bool $skipRights = false): string
         }
     }
     cot_marketimages_cache($itemId, null, true);
+    cot_marketimages_purge_cache($itemId);
 
     /* === Hook === */
     foreach (cot_getextplugins('marketimages.delete.done') as $pl) {
@@ -842,6 +884,7 @@ function cot_marketimages_set_primary(int $id): string
     Cot::$db->update(Cot::$db->marketimages, ['mim_active' => 0], $where, $args);
     Cot::$db->update(Cot::$db->marketimages, ['mim_active' => 1], 'mim_id = ?', [$id]);
     cot_marketimages_cache((int) $row['mim_itemid'], null, true);
+    cot_marketimages_purge_cache((int) $row['mim_itemid']);
 
     return '';
 }
@@ -870,10 +913,20 @@ function cot_marketimages_reorder(int $itemId, string $token, string $type, arra
     if (!$ids || $own !== $check) {
         return 'bad_order';
     }
+    // one atomic statement instead of one UPDATE per image
+    $case = '';
+    $args = [];
     foreach ($ids as $i => $id) {
-        Cot::$db->update(Cot::$db->marketimages, ['mim_sort' => ($i + 1) * 10], 'mim_id = ?', [$id]);
+        $case .= ' WHEN ? THEN ?';
+        $args[] = $id;
+        $args[] = ($i + 1) * 10;
     }
+    Cot::$db->query(
+        'UPDATE ' . Cot::$db->marketimages . ' SET mim_sort = CASE mim_id' . $case . ' END WHERE mim_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')',
+        array_merge($args, $ids)
+    );
     cot_marketimages_cache($itemId, null, true);
+    cot_marketimages_purge_cache($itemId);
 
     return '';
 }
@@ -896,6 +949,7 @@ function cot_marketimages_set_caption(int $id, string $alt): string
     $alt = trim(mb_substr($alt, 0, 160));
     Cot::$db->update(Cot::$db->marketimages, ['mim_alt' => $alt], 'mim_id = ?', [$id]);
     cot_marketimages_cache((int) $row['mim_itemid'], null, true);
+    cot_marketimages_purge_cache((int) $row['mim_itemid']);
 
     return '';
 }
@@ -940,7 +994,7 @@ function cot_marketimages_rate_ok(int $userId): bool
  */
 function cot_marketimages_ingest(int $itemId, string $typeCode, string $path, string $origName, array $opts = []): array
 {
-    $opts += ['crop' => [], 'check_rate' => true, 'token' => '', 'userid' => (int) (Cot::$usr['id'] ?? 0), 'src' => '', 'alt' => '', 'unlimited' => false];
+    $opts += ['crop' => [], 'check_rate' => true, 'token' => '', 'userid' => (int) (Cot::$usr['id'] ?? 0), 'src' => '', 'alt' => '', 'unlimited' => false, 'purge' => true];
     $fail = static fn(string $e, array $a = []): array => ['ok' => false, 'error' => $e, 'args' => $a];
 
     $userId = (int) $opts['userid'];
@@ -991,6 +1045,16 @@ function cot_marketimages_ingest(int $itemId, string $typeCode, string $path, st
     try {
         if ($opts['check_rate'] && !cot_marketimages_rate_ok($userId)) {
             return $fail('rate');
+        }
+        if ($itemId === 0 && $opts['check_rate']) {
+            // a cap that does not depend on the session: a user cannot pile up drafts with new sessions
+            $drafts = (int) Cot::$db->query(
+                'SELECT COUNT(*) FROM ' . Cot::$db->marketimages . ' WHERE mim_itemid = 0 AND mim_userid = ?',
+                [$userId]
+            )->fetchColumn();
+            if ($drafts >= 100) {
+                return $fail('drafts');
+            }
         }
 
         $single = cot_marketimages_type_max($type) <= 1;
@@ -1110,6 +1174,9 @@ function cot_marketimages_ingest(int $itemId, string $typeCode, string $path, st
             }
         }
         cot_marketimages_cache($itemId, null, true);
+        if ($opts['purge']) {
+            cot_marketimages_purge_cache($itemId);
+        }
 
         $row = $data;
         /* === Hook === */
@@ -1197,6 +1264,11 @@ function cot_marketimages_json_error(string $code, int $status = 400, array $arg
  */
 function cot_marketimages_token_ok(): bool
 {
+    // a request that a browser marks as cross-site is never ours (our scripts use same-origin fetch)
+    $site = strtolower((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? ''));
+    if ($site !== '' && !in_array($site, ['same-origin', 'none'], true)) {
+        return false;
+    }
     $x = $_POST['x'] ?? '';
     if (!is_string($x) || $x === '') {
         return false;
@@ -1412,7 +1484,7 @@ function cot_marketimages_link(string $rel, bool $isCss, bool $versioned = true)
     } catch (Throwable $e) {
         // fall through to the manual tag
     }
-    $url = COT_SITE_URI . $rel . ($versioned ? '?v=1.0.0' : '');
+    $url = COT_SITE_URI . $rel . ($versioned ? '?v=' . (int) @filemtime(cot_marketimages_root() . $rel) : '');
     $tag = $isCss
         ? '<link rel="stylesheet" href="' . $url . '">'
         : '<script src="' . $url . '" defer></script>';
@@ -1459,7 +1531,7 @@ function cot_marketimages_img(?array $row, array $type, string $title = '', bool
 
     return cot_rc('marketimages_img', [
         'src' => htmlspecialchars(cot_marketimages_url((string) $rel), ENT_QUOTES),
-        'alt' => htmlspecialchars((string) $alt, ENT_QUOTES),
+        'alt' => htmlspecialchars((string) $alt, ENT_QUOTES, 'UTF-8', false),
         'code' => htmlspecialchars((string) $type['mit_code'], ENT_QUOTES),
         'shape' => htmlspecialchars((string) $type['mit_shape'], ENT_QUOTES),
         'dim' => $thumb
@@ -1471,8 +1543,11 @@ function cot_marketimages_img(?array $row, array $type, string $title = '', bool
 /**
  * <img> of the primary image of a type for an item ('' if none): {MARKET_ID|cot_marketimages_image($this, 'cover')}
  */
-function cot_marketimages_image(int $itemId, string $type = 'cover', string $title = '', bool $thumb = false): string
+function cot_marketimages_image(int|string|float|null $itemId, string $type = 'cover', string $title = '', bool $thumb = false): string
 {
+    // called from templates: an empty or non-numeric tag value must give "no images", never a TypeError
+    $itemId = (int) $itemId;
+    $type = strtolower($type);
     $types = cot_marketimages_types();
     $row = isset($types[$type]) && $itemId > 0 ? (cot_marketimages_active($itemId)[$type] ?? null) : null;
 
@@ -1482,8 +1557,11 @@ function cot_marketimages_image(int $itemId, string $type = 'cover', string $tit
 /**
  * URL of the primary image of a type for an item ('' if none): {MARKET_ID|cot_marketimages_src($this, 'cover')}
  */
-function cot_marketimages_src(int $itemId, string $type = 'cover', bool $thumb = false): string
+function cot_marketimages_src(int|string|float|null $itemId, string $type = 'cover', bool $thumb = false): string
 {
+    // called from templates: an empty or non-numeric tag value must give "no images", never a TypeError
+    $itemId = (int) $itemId;
+    $type = strtolower($type);
     $row = $itemId > 0 ? (cot_marketimages_active($itemId)[$type] ?? null) : null;
     if (!$row) {
         return '';
@@ -1494,8 +1572,11 @@ function cot_marketimages_src(int $itemId, string $type = 'cover', bool $thumb =
 /**
  * Number of images of an item: of one type, or of all types when $type is ''.
  */
-function cot_marketimages_count(int $itemId, string $type = ''): int
+function cot_marketimages_count(int|string|float|null $itemId, string $type = ''): int
 {
+    // called from templates: an empty or non-numeric tag value must give "no images", never a TypeError
+    $itemId = (int) $itemId;
+    $type = strtolower($type);
     $rows = cot_marketimages_item_rows($itemId);
     if ($type === '') {
         return count($rows);
@@ -1506,8 +1587,11 @@ function cot_marketimages_count(int $itemId, string $type = ''): int
 /**
  * Cover banner block ('' if the item has no image of the type): {MARKET_ID|cot_marketimages_cover($this, 'cover', $this)}
  */
-function cot_marketimages_cover(int $itemId, string $type = 'cover', string $title = ''): string
+function cot_marketimages_cover(int|string|float|null $itemId, string $type = 'cover', string $title = ''): string
 {
+    // called from templates: an empty or non-numeric tag value must give "no images", never a TypeError
+    $itemId = (int) $itemId;
+    $type = strtolower($type);
     $img = cot_marketimages_image($itemId, $type, $title);
 
     return $img === '' ? '' : cot_rc('marketimages_cover', ['img' => $img]);
@@ -1522,8 +1606,11 @@ function cot_marketimages_cover(int $itemId, string $type = 'cover', string $tit
  *
  * @param string|null $mode 'tiles' | 'carousel' | 'amazon' | null = the "view" of the type
  */
-function cot_marketimages_gallery(int $itemId, string $typeCode, ?string $mode = null, string $title = ''): string
+function cot_marketimages_gallery(int|string|float|null $itemId, string $typeCode, ?string $mode = null, string $title = ''): string
 {
+    // called from templates: an empty or non-numeric tag value must give "no images", never a TypeError
+    $itemId = (int) $itemId;
+    $typeCode = strtolower($typeCode);
     $types = cot_marketimages_types();
     if (!isset($types[$typeCode]) || $itemId < 1) {
         return '';
@@ -1540,7 +1627,7 @@ function cot_marketimages_gallery(int $itemId, string $typeCode, ?string $mode =
     }
     cot_marketimages_gallery_assets();
 
-    $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES);
+    $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8', false);
     $id = 'mim-' . $itemId . '-' . $typeCode . '-' . $mode;
 
     $tt = new XTemplate(cot_tplfile('marketimages.gallery.' . $mode, 'plug'));
@@ -1932,6 +2019,7 @@ function cot_marketimages_attacher_import_one(array $att, array $type): string
         'userid' => (int) $att['att_user'],
         'src' => $src,
         'alt' => (string) ($att['att_title'] ?? ''),
+        'purge' => false, // one big import: clear the static cache once from the admin panel
         'unlimited' => true, // the import is not limited by the number of images of a multi-image type
     ]);
     if (!empty($res['ok'])) {

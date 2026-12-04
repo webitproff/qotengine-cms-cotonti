@@ -1,4 +1,3 @@
-<!-- BEGIN: MAIN -->
 <!--
 /**
  * Page images (cover, photo tiles, slider) plugin for Cotonti v1.+, PHP v8.5+, MySQL-8.4+
@@ -22,6 +21,7 @@
  * @license BSD
  */
 -->
+<!-- BEGIN: MAIN -->
 <div class="pim" data-pim="{PIM_CONFIG}">
 	<!-- IF {PIM_DRAFT} --><input type="hidden" name="pimg_draft" value="{PIM_DRAFT}"><!-- ENDIF -->
 
@@ -47,6 +47,13 @@
 					</div>
 					<input type="file" class="d-none" data-pim-input accept="{PIM_ACCEPT}" tabindex="-1">
 					<input type="file" class="d-none" data-pim-camera-input accept="image/*" capture="environment" tabindex="-1">
+
+					<!-- IF {PIM_URL_ON} -->
+					<div class="pim-url input-group input-group-sm mt-2" data-pim-url>
+						<input type="url" class="form-control" data-pim-url-input maxlength="2048" placeholder="{PHP.L.pageimages_url_placeholder}" aria-label="{PHP.L.pageimages_url_label}" autocomplete="off" inputmode="url">
+						<button type="button" class="btn btn-outline-primary" data-pim-url-btn><span data-icon="upload"></span> {PHP.L.pageimages_url_button}</button>
+					</div>
+					<!-- ENDIF -->
 
 					<div class="pim-queue" data-pim-queue></div>
 					<div class="pim-grid" data-pim-grid></div>

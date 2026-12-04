@@ -10,7 +10,7 @@
  * Description: connection CSS & JS files, plugins, frameworks, libraries
  *              for the front-end (public) part of the site.
  * Created: 01 Feb 2026
- * Updated: 09 Oct 2026
+ * Updated: 04 Dec 2026
  * Source code: https://github.com/webitproff/index36-cotonti-theme
  * Support & Help: https://abuyfile.com/ru/forums/cotonti/original/skins/index36
  * Page in Marketplace: https://abuyfile.com/ru/market/cotonti/themes/index36
@@ -334,9 +334,13 @@ if (file_exists($headerFirstJs)) {
 }
 
 // Fancybox JS — модальные окна/лайтбоксы. 
+$wtPre = $fancyboxJs = 'lib/fancybox/js/wintag-pre.js';
+$wtPost = $fancyboxJs = 'lib/fancybox/js/wintag-post.js';
 $fancyboxJs = 'lib/fancybox/js/fancybox.umd.js';
-if (file_exists($fancyboxJs)) {
+if (file_exists($fancyboxJs) && file_exists($wtPre) && file_exists($wtPost)) {
+    Resources::addFile($wtPre, 'js', 59);
     Resources::addFile($fancyboxJs, 'js', 60);
+    Resources::addFile($wtPost, 'js', 61);
 }
 
 /* =====================================================================

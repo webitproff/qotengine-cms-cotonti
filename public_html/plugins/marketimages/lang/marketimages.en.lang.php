@@ -78,6 +78,7 @@ $L['marketimages_err_heic_unsupported'] = 'HEIC/HEIF is not supported by this se
 $L['marketimages_err_no_webp'] = 'The server has no WebP support (GD).';
 $L['marketimages_err_quota'] = 'Limit reached: max %d images of this type.';
 $L['marketimages_err_rate'] = 'Too many uploads. Try again later.';
+$L['marketimages_err_drafts'] = 'Too many unsaved images. Save the form or try later.';
 $L['marketimages_err_busy'] = 'The server is busy, try again in a moment.';
 $L['marketimages_err_save_failed'] = 'The image could not be saved.';
 $L['marketimages_err_bad_type'] = 'Unknown image type.';

@@ -1,4 +1,3 @@
-<!-- BEGIN: MAIN -->
 <!--
 /**
  * Page images (cover, photo tiles, slider) plugin for Cotonti v1.+, PHP v8.5+, MySQL-8.4+
@@ -21,6 +20,7 @@
  * @license BSD
  */
 -->
+<!-- BEGIN: MAIN -->
 <div class="pim-gallery pim-gallery-tiles pim-gallery-{GAL_CODE}" data-pim-bind="{GAL_BIND}">
 	<!-- BEGIN: ITEM -->
 	<figure class="pim-gallery-item">

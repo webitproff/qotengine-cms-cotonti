@@ -1,4 +1,3 @@
-<!-- BEGIN: MAIN -->
 <!--
 /**
  * Page images (cover, photo tiles, slider) plugin for Cotonti v1.+, PHP v8.5+, MySQL-8.4+
@@ -21,6 +20,7 @@
  * @license BSD
  */
 -->
+<!-- BEGIN: MAIN -->
 {FILE "{PHP.cfg.system_dir}/admin/tpl/warnings.tpl"}
 
 <div class="container-fluid px-0 pim-admin">

@@ -23,6 +23,7 @@
 defined('COT_CODE') or die('Wrong URL');
 
 require_once cot_incfile('pageimages', 'plug', 'image');
+require_once cot_incfile('pageimages', 'plug', 'remote');
 
 Cot::$db->registerTable('pageimages');
 Cot::$db->registerTable('pageimages_types');
@@ -99,17 +100,25 @@ function cot_pageimages_ensure_dir(): bool
         return false;
     }
     $htaccess = $abs . '/.htaccess';
-    if (!is_file($htaccess)) {
-        $rules = "# pageimages: only static WebP images are served from here\n"
-            . "Options -Indexes -ExecCGI\n"
+    $current = is_file($htaccess) ? (string) @file_get_contents($htaccess) : '';
+    // write when missing or when it is our own older version (a customised file is never touched)
+    if ($current === '' || (str_contains($current, 'pageimages: only static WebP') && !str_contains($current, 'pageimages-htaccess v2'))) {
+        $rules = "# pageimages-htaccess v2: only static WebP images are served from here\n"
+            . "Options -Indexes -ExecCGI -MultiViews\n"
             . "<IfModule mod_php.c>\n  php_flag engine off\n</IfModule>\n"
             . "<IfModule mod_php7.c>\n  php_flag engine off\n</IfModule>\n"
             . "RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar\n"
-            . "<FilesMatch \"(?i)\\.(php[0-9]?|phtml|phar|pht|cgi|pl|py|sh|html?|js|svg)$\">\n"
+            . "# deny everything, then allow only <name>.webp\n"
+            . "<FilesMatch \".*\">\n"
             . "  <IfModule mod_authz_core.c>\n    Require all denied\n  </IfModule>\n"
             . "  <IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n  </IfModule>\n"
             . "</FilesMatch>\n"
+            . "<FilesMatch \"(?i)^[a-z0-9_\\-]+\\.webp$\">\n"
+            . "  <IfModule mod_authz_core.c>\n    Require all granted\n  </IfModule>\n"
+            . "  <IfModule !mod_authz_core.c>\n    Order allow,deny\n    Allow from all\n  </IfModule>\n"
+            . "</FilesMatch>\n"
             . "<IfModule mod_headers.c>\n  Header set X-Content-Type-Options \"nosniff\"\n"
+            . "  Header set Content-Security-Policy \"default-src 'none'; img-src 'self'; sandbox\"\n"
             . "  Header set Cache-Control \"public, max-age=31536000, immutable\"\n</IfModule>\n";
         @file_put_contents($htaccess, $rules);
     }
@@ -617,7 +626,7 @@ function cot_pageimages_bind_draft(string $token, int $pageId): int
                 Cot::$db->update(Cot::$db->pageimages, $data, 'pim_id = ?', [(int) $row['pim_id']]);
                 $bound++;
                 // the shared draft folder is removed once the last draft has left it (rmdir fails while it has files)
-                @rmdir(dirname($root . $want) . '/0');
+                @rmdir($root . cot_pageimages_dir() . '/0');
             } catch (Throwable $e) {
                 foreach ($done as [$old, $target]) {
                     @rename($root . $target, $root . $old);
@@ -719,6 +728,39 @@ function cot_pageimages_can_row(array $row): bool
         && cot_pageimages_can_manage(0, (string) $row['pim_token']);
 }
 
+/**
+ * Drops the static page cache of an item (item page, its category list, the index) the way the core does it after
+ * an item change (Cot::$cache->static->clearByUri), so visitors do not see an old gallery. Only if the core cache is
+ * enabled for the module ("cache_page", "cache_index"). Drafts (id 0) have no public page. Once per request and item.
+ */
+function cot_pageimages_purge_cache(int $pageId): void
+{
+    static $done = [];
+    if ($pageId < 1 || isset($done[$pageId]) || empty(Cot::$cache) || empty(Cot::$cache->static)) {
+        return;
+    }
+    $done[$pageId] = true;
+    $byItem = !empty(Cot::$cfg['cache_page']);
+    $byIndex = !empty(Cot::$cfg['cache_index']);
+    if (!$byItem && !$byIndex) {
+        return;
+    }
+    try {
+        if ($byItem && function_exists('cot_page_url')) {
+            $r = Cot::$db->query('SELECT page_id, page_cat, page_alias FROM ' . Cot::$db->pages . ' WHERE page_id = ?', [$pageId])->fetch();
+            if ($r) {
+                Cot::$cache->static->clearByUri(cot_page_url($r));
+                Cot::$cache->static->clearByUri(cot_url('page', ['c' => $r['page_cat']]));
+            }
+        }
+        if ($byIndex) {
+            Cot::$cache->static->clear('index');
+        }
+    } catch (Throwable $e) {
+        error_log('pageimages purge cache: ' . $e->getMessage());
+    }
+}
+
 /* ============================================================================
  * Changes: delete, primary, order, caption
  * ========================================================================== */
@@ -754,6 +796,7 @@ function cot_pageimages_delete(int $id, bool $skipRights = false): string
         }
     }
     cot_pageimages_cache($pageId, null, true);
+    cot_pageimages_purge_cache($pageId);
 
     /* === Hook === */
     foreach (cot_getextplugins('pageimages.delete.done') as $pl) {
@@ -826,6 +869,7 @@ function cot_pageimages_set_primary(int $id): string
     Cot::$db->update(Cot::$db->pageimages, ['pim_active' => 0], $where, $args);
     Cot::$db->update(Cot::$db->pageimages, ['pim_active' => 1, 'pim_updated' => (int) Cot::$sys['now']], 'pim_id = ?', [$id]);
     cot_pageimages_cache((int) $row['pim_pageid'], null, true);
+    cot_pageimages_purge_cache((int) $row['pim_pageid']);
 
     return '';
 }
@@ -854,10 +898,20 @@ function cot_pageimages_reorder(int $pageId, string $token, string $type, array 
     if (!$ids || $own !== $check) {
         return 'bad_order';
     }
+    // one atomic statement instead of one UPDATE per image
+    $case = '';
+    $args = [];
     foreach ($ids as $i => $id) {
-        Cot::$db->update(Cot::$db->pageimages, ['pim_sort' => ($i + 1) * 10], 'pim_id = ?', [$id]);
+        $case .= ' WHEN ? THEN ?';
+        $args[] = $id;
+        $args[] = ($i + 1) * 10;
     }
+    Cot::$db->query(
+        'UPDATE ' . Cot::$db->pageimages . ' SET pim_sort = CASE pim_id' . $case . ' END WHERE pim_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')',
+        array_merge($args, $ids)
+    );
     cot_pageimages_cache($pageId, null, true);
+    cot_pageimages_purge_cache($pageId);
 
     return '';
 }
@@ -880,6 +934,7 @@ function cot_pageimages_set_caption(int $id, string $alt): string
     $alt = trim(mb_substr($alt, 0, 160));
     Cot::$db->update(Cot::$db->pageimages, ['pim_alt' => $alt, 'pim_updated' => (int) Cot::$sys['now']], 'pim_id = ?', [$id]);
     cot_pageimages_cache((int) $row['pim_pageid'], null, true);
+    cot_pageimages_purge_cache((int) $row['pim_pageid']);
 
     return '';
 }
@@ -930,7 +985,7 @@ function cot_pageimages_rate_ok(int $userId): bool
  */
 function cot_pageimages_ingest(int $pageId, string $typeCode, string $path, string $origName, array $opts = []): array
 {
-    $opts += ['crop' => [], 'check_rate' => true, 'token' => '', 'userid' => (int) (Cot::$usr['id'] ?? 0), 'src' => '', 'alt' => '', 'unlimited' => false];
+    $opts += ['crop' => [], 'check_rate' => true, 'token' => '', 'userid' => (int) (Cot::$usr['id'] ?? 0), 'src' => '', 'alt' => '', 'unlimited' => false, 'purge' => true];
     $fail = static fn(string $e, array $a = []): array => ['ok' => false, 'error' => $e, 'args' => $a];
 
     $userId = (int) $opts['userid'];
@@ -981,6 +1036,16 @@ function cot_pageimages_ingest(int $pageId, string $typeCode, string $path, stri
     try {
         if ($opts['check_rate'] && !cot_pageimages_rate_ok($userId)) {
             return $fail('rate');
+        }
+        if ($pageId === 0 && $opts['check_rate']) {
+            // a cap that does not depend on the session: a user cannot pile up drafts with new sessions
+            $drafts = (int) Cot::$db->query(
+                'SELECT COUNT(*) FROM ' . Cot::$db->pageimages . ' WHERE pim_pageid = 0 AND pim_userid = ?',
+                [$userId]
+            )->fetchColumn();
+            if ($drafts >= 100) {
+                return $fail('drafts');
+            }
         }
 
         $single = cot_pageimages_type_max($type) <= 1;
@@ -1109,6 +1174,9 @@ function cot_pageimages_ingest(int $pageId, string $typeCode, string $path, stri
             }
         }
         cot_pageimages_cache($pageId, null, true);
+        if ($opts['purge']) {
+            cot_pageimages_purge_cache($pageId);
+        }
 
         $row = $data;
         /* === Hook === */
@@ -1196,6 +1264,11 @@ function cot_pageimages_json_error(string $code, int $status = 400, array $args 
  */
 function cot_pageimages_token_ok(): bool
 {
+    // a request that a browser marks as cross-site is never ours (our scripts use same-origin fetch)
+    $site = strtolower((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? ''));
+    if ($site !== '' && !in_array($site, ['same-origin', 'none'], true)) {
+        return false;
+    }
     $x = $_POST['x'] ?? '';
     if (!is_string($x) || $x === '') {
         return false;
@@ -1290,6 +1363,27 @@ function cot_pageimages_ajax(): never
                 'duplicate' => !empty($res['duplicate']),
                 'item' => cot_pageimages_public($res['row']),
                 'items' => cot_pageimages_items_json($pageId, $draft),
+            ]);
+
+        case 'upload_url':
+            // only the EDIT form of an existing page (never the add form / draft)
+            if ($pageId < 1 || !cot_pageimages_can_manage($pageId, '')) {
+                cot_pageimages_json_error($pageId < 1 ? 'url_edit_only' : 'forbidden', $pageId < 1 ? 400 : 403);
+            }
+            $res = cot_pageimages_handle_url(
+                $pageId,
+                strtolower((string) cot_import('type', 'P', 'ALP')),
+                (string) ($_POST['url'] ?? '')
+            );
+            if (!$res['ok']) {
+                $status = $res['error'] === 'rate' ? 429 : ($res['error'] === 'too_large_cfg' ? 413 : 400);
+                cot_pageimages_json_error($res['error'], $status, $res['args'] ?? []);
+            }
+            cot_pageimages_json([
+                'ok' => true,
+                'duplicate' => !empty($res['duplicate']),
+                'item' => cot_pageimages_public($res['row']),
+                'items' => cot_pageimages_items_json($pageId, ''),
             ]);
 
         case 'delete':
@@ -1390,7 +1484,7 @@ function cot_pageimages_link(string $rel, bool $isCss, bool $versioned = true): 
     } catch (Throwable $e) {
         // fall through to the manual tag
     }
-    $url = COT_SITE_URI . $rel . ($versioned ? '?v=1.1.0' : '');
+    $url = COT_SITE_URI . $rel . ($versioned ? '?v=' . (int) @filemtime(cot_pageimages_root() . $rel) : '');
     $tag = $isCss
         ? '<link rel="stylesheet" href="' . $url . '">'
         : '<script src="' . $url . '" defer></script>';
@@ -1437,7 +1531,7 @@ function cot_pageimages_img(?array $row, array $type, string $title = '', bool $
 
     return cot_rc('pageimages_img', [
         'src' => htmlspecialchars(cot_pageimages_url((string) $rel), ENT_QUOTES),
-        'alt' => htmlspecialchars((string) $alt, ENT_QUOTES),
+        'alt' => htmlspecialchars((string) $alt, ENT_QUOTES, 'UTF-8', false),
         'code' => htmlspecialchars((string) $type['pit_code'], ENT_QUOTES),
         'shape' => htmlspecialchars((string) $type['pit_shape'], ENT_QUOTES),
         'dim' => $thumb && $row['pim_thumb'] !== ''
@@ -1449,8 +1543,11 @@ function cot_pageimages_img(?array $row, array $type, string $title = '', bool $
 /**
  * <img> of the primary image of a type for a page ('' if none): {PAGE_ID|cot_pageimages_image($this, 'cover')}
  */
-function cot_pageimages_image(int $pageId, string $type = 'cover', string $title = '', bool $thumb = false): string
+function cot_pageimages_image(int|string|float|null $pageId, string $type = 'cover', string $title = '', bool $thumb = false): string
 {
+    // called from templates: an empty or non-numeric tag value must give "no images", never a TypeError
+    $pageId = (int) $pageId;
+    $type = strtolower($type);
     $types = cot_pageimages_types();
     $row = isset($types[$type]) && $pageId > 0 ? (cot_pageimages_active($pageId)[$type] ?? null) : null;
 
@@ -1460,8 +1557,11 @@ function cot_pageimages_image(int $pageId, string $type = 'cover', string $title
 /**
  * URL of the primary image of a type for a page ('' if none): {PAGE_ID|cot_pageimages_src($this, 'cover')}
  */
-function cot_pageimages_src(int $pageId, string $type = 'cover', bool $thumb = false): string
+function cot_pageimages_src(int|string|float|null $pageId, string $type = 'cover', bool $thumb = false): string
 {
+    // called from templates: an empty or non-numeric tag value must give "no images", never a TypeError
+    $pageId = (int) $pageId;
+    $type = strtolower($type);
     $row = $pageId > 0 ? (cot_pageimages_active($pageId)[$type] ?? null) : null;
     if (!$row) {
         return '';
@@ -1472,8 +1572,11 @@ function cot_pageimages_src(int $pageId, string $type = 'cover', bool $thumb = f
 /**
  * Number of images of a page: of one type, or of all types when $type is ''.
  */
-function cot_pageimages_count(int $pageId, string $type = ''): int
+function cot_pageimages_count(int|string|float|null $pageId, string $type = ''): int
 {
+    // called from templates: an empty or non-numeric tag value must give "no images", never a TypeError
+    $pageId = (int) $pageId;
+    $type = strtolower($type);
     $rows = cot_pageimages_page_rows($pageId);
     if ($type === '') {
         return count($rows);
@@ -1484,8 +1587,11 @@ function cot_pageimages_count(int $pageId, string $type = ''): int
 /**
  * Cover banner block ('' if the page has no image of the type): {PAGE_ID|cot_pageimages_cover($this, 'cover', $this)}
  */
-function cot_pageimages_cover(int $pageId, string $type = 'cover', string $title = ''): string
+function cot_pageimages_cover(int|string|float|null $pageId, string $type = 'cover', string $title = ''): string
 {
+    // called from templates: an empty or non-numeric tag value must give "no images", never a TypeError
+    $pageId = (int) $pageId;
+    $type = strtolower($type);
     $img = cot_pageimages_image($pageId, $type, $title);
 
     return $img === '' ? '' : cot_rc('pageimages_cover', ['img' => $img]);
@@ -1500,8 +1606,11 @@ function cot_pageimages_cover(int $pageId, string $type = 'cover', string $title
  *
  * @param string|null $mode 'tiles' | 'carousel' | 'amazon' | null = the "view" of the type
  */
-function cot_pageimages_gallery(int $pageId, string $typeCode, ?string $mode = null, string $title = ''): string
+function cot_pageimages_gallery(int|string|float|null $pageId, string $typeCode, ?string $mode = null, string $title = ''): string
 {
+    // called from templates: an empty or non-numeric tag value must give "no images", never a TypeError
+    $pageId = (int) $pageId;
+    $typeCode = strtolower($typeCode);
     $types = cot_pageimages_types();
     if (!isset($types[$typeCode]) || $pageId < 1) {
         return '';
@@ -1518,7 +1627,7 @@ function cot_pageimages_gallery(int $pageId, string $typeCode, ?string $mode = n
     }
     cot_pageimages_gallery_assets();
 
-    $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES);
+    $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8', false);
     $id = 'pim-' . $pageId . '-' . $typeCode . '-' . $mode;
 
     $tt = new XTemplate(cot_tplfile('pageimages.gallery.' . $mode, 'plug'));
@@ -1602,6 +1711,7 @@ function cot_pageimages_widget(int $pageId, string $draftToken = ''): string
         'token' => (string) Cot::$sys['xk'],
         'pid' => $pageId,
         'draft' => $pageId === 0 ? $draftToken : '',
+        'urlUpload' => $pageId > 0 && cot_pageimages_remote_enabled(),
         'maxBytes' => cot_pageimages_max_bytes(),
         'quality' => max(0.5, min(0.95, (int) cot_pageimages_cfg('webp_quality', 82) / 100)),
         'accept' => 'image/*,.' . implode(',.', $exts),
@@ -1618,6 +1728,7 @@ function cot_pageimages_widget(int $pageId, string $draftToken = ''): string
         'PIM_MAX_MB' => (int) round(cot_pageimages_max_bytes() / 1048576),
         'PIM_ACCEPT' => htmlspecialchars($config['accept'], ENT_QUOTES),
         'PIM_DRAFT' => $pageId === 0 ? htmlspecialchars($draftToken, ENT_QUOTES) : '',
+        'PIM_URL_ON' => $pageId > 0 && cot_pageimages_remote_enabled() ? 1 : 0,
     ]);
     foreach ($types as $code => $type) {
         $tt->assign([
@@ -1908,6 +2019,7 @@ function cot_pageimages_attacher_import_one(array $att, array $type): string
         'userid' => (int) $att['att_user'],
         'src' => $src,
         'alt' => (string) ($att['att_title'] ?? ''),
+        'purge' => false, // one big import: clear the static cache once from the admin panel
         'unlimited' => true, // the import is not limited by the number of images of a multi-image type
     ]);
     if (!empty($res['ok'])) {

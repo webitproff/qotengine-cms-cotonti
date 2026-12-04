@@ -1,4 +1,3 @@
-<!-- BEGIN: MAIN -->
 <!--
 /**
  * Page images (cover, photo tiles, slider) plugin for Cotonti v1.+, PHP v8.5+, MySQL-8.4+
@@ -23,6 +22,7 @@
  * @license BSD
  */
 -->
+<!-- BEGIN: MAIN -->
 <div class="pim-carousel pim-gallery-{GAL_CODE}" data-pim-bind="{GAL_BIND}" data-pim-carousel tabindex="0" role="region" aria-roledescription="carousel">
 	<div class="pim-carousel-main">
 		<div class="pim-carousel-stage">

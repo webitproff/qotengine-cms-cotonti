@@ -237,9 +237,52 @@
 				});
 				['pointerenter', 'focusin'].forEach((ev) => el.addEventListener(ev, () => { this.last = card; }));
 
+				this.initUrl(card);
 				this.bindGrid(card);
 				this.render(card);
 			});
+		}
+
+		/* ---------- upload by URL (edit form only: the form exists only when the server enabled it) ---------- */
+
+		/* the widget sits inside the page <form>: no nested form here, Enter is caught by hand */
+		initUrl(card) {
+			const form = card.el.querySelector('[data-pim-url]');
+			if (!form || !this.cfg.urlUpload) return;
+			const input = form.querySelector('[data-pim-url-input]');
+			form.querySelector('[data-pim-url-btn]').addEventListener('click', (e) => { e.preventDefault(); this.fromUrl(card, form, input); });
+			input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.fromUrl(card, form, input); } });
+		}
+
+		async fromUrl(card, form, input) {
+			const url = input.value.trim();
+			if (!url) return;
+			if (!/^https?:\/\//i.test(url) || url.length > 2048) { this.toast(this.t('urlbad'), 'error'); return; }
+			const type = card.type;
+			if (type.max > 1 && card.items.length >= type.max) { this.toast(this.t('quota', { max: type.max }), 'error'); return; }
+			const btn = form.querySelector('[data-pim-url-btn]');
+			const row = this.tpl.queue.content.firstElementChild.cloneNode(true);
+			row.querySelector('.pim-q-name').textContent = url.length > 60 ? url.slice(0, 57) + '...' : url;
+			row.querySelector('.pim-q-state').textContent = this.t('fetching');
+			row.querySelector('.progress-bar').style.width = '100%';
+			row.querySelector('.progress-bar').classList.add('progress-bar-striped', 'progress-bar-animated');
+			card.queue.appendChild(row);
+			input.disabled = true;
+			btn.disabled = true;
+			const req = this.request('upload_url', { type: type.code, url });
+			row.querySelector('.btn-close').addEventListener('click', () => req.abort());
+			try {
+				const res = await req.promise;
+				this.apply(card, res);
+				input.value = '';
+				this.toast(this.t(res.duplicate ? 'dup' : 'saved'), res.duplicate ? '' : 'ok');
+			} catch (err) {
+				if (!err.aborted) this.toast(err.message, 'error');
+			} finally {
+				row.remove();
+				input.disabled = false;
+				btn.disabled = false;
+			}
 		}
 
 		render(card) {
