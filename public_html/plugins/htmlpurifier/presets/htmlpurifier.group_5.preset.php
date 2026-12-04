@@ -1,54 +1,299 @@
 <?php
 /**
- * HTML Purifier preset for Superadmins (MainGroupId=5)
+ * ============================================================================
+ * HTML Purifier — пресет для суперадминов (MainGroupId = 5)
+ * ============================================================================
  *
- * @package HTML Purifier
- * @copyright (c) Cotonti Team
- * @license https://github.com/Cotonti/Cotonti/blob/master/License.txt
+ * Файл:    plugins/htmlpurifier/presets/htmlpurifier.group_5.preset.php
+ * Задача:  дать администратору свободу верстки (врезки, центрирование,
+ *          классы, id, встроенные видео), но закрыть реально опасные
+ *          конструкции: XSS, авторедиректы, подмену вёрстки и форм.
+ *
+ * Логика выбора:
+ *   • если активен плагин `parsedown` — используется HARDENED-набор
+ *     (Блоки 1–7 ниже);
+ *   • иначе — ORIGINAL-набор (тот, что был в файле изначально).
+ *
+ * Структура HARDENED-набора:
+ *   • Блок 1 — оригинальные настройки (оставлены без изменений).
+ *   • Блок 2 — ДОБАВЛЕНО: чёрный список тегов.
+ *   • Блок 3 — ДОБАВЛЕНО: чёрный список атрибутов.
+ *   • Блок 4 — ДОБАВЛЕНО: whitelist схем ссылок.
+ *   • Блок 5 — ДОБАВЛЕНО: whitelist для <iframe>.
+ *   • Блок 6 — ДОБАВЛЕНО: выключение Flash/Object/Embed.
+ *   • Блок 7 — итоговое предупреждение о Trusted = true.
+ *
+ * ВАЖНО: пресет срабатывает только для полей, указанных в
+ * настройках плагина: Админка → Плагины → HTML Purifier →
+ * «Поля для очистки» (page_text, com_text, forums_post_text …).
+ *
+ * @package    HTML Purifier
+ * @subpackage Presets
+ * @author     Cotonti Team
+ * @copyright  (c) Cotonti Team
+ * @license    https://github.com/Cotonti/Cotonti/blob/master/License.txt
+ * @link       http://htmlpurifier.org/live/configdoc/plain.html
+ * ============================================================================
  */
 
 defined('COT_CODE') or die('Wrong URL');
 
-require_once Cot::$cfg['plugins_dir'] . '/htmlpurifier/lib/standalone/HTMLPurifier/Filter/YouTube.php';
+require_once Cot::$cfg['plugins_dir']
+    . '/htmlpurifier/lib/standalone/HTMLPurifier/Filter/YouTube.php';
+require_once Cot::$cfg['plugins_dir'] . '/htmlpurifier/lib/CotontiTplFilter.php';
 
-/**
- * HTML Purifier config set
- * @see http://htmlpurifier.org/live/configdoc/plain.html
- */
-$htmlpurifier_preset = [
-	// Auto-format
-	'AutoFormat.AutoParagraph'					=> false,
-	'AutoFormat.DisplayLinkURI'					=> false,
-	'AutoFormat.Linkify'						=> false,
-	'AutoFormat.RemoveEmpty.RemoveNbsp'			=> false,
-	'AutoFormat.RemoveEmpty'					=> true,
-	'AutoFormat.RemoveSpansWithoutAttributes'	=> true,
+if (cot_plugin_active('parsedown')) {
 
-    // This directive can be used to add custom filters; it is nearly the equivalent of the now deprecated
-    // HTMLPurifier->addFilter() method. Specify an array of concrete implementations.
-	'Filter.Custom'								=> [],
+	$htmlpurifier_preset = [
 
-	// HTML & Output
-	'HTML.Allowed'								=> null, // All from HTML Purifier policy
-	'HTML.FlashAllowFullScreen'					=> true,
-	'HTML.Nofollow'								=> true,
-	'HTML.SafeObject'							=> true,
-	'HTML.SafeEmbed'							=> true,
+		/* ========================================================================
+		 * БЛОК 1. ОРИГИНАЛЬНЫЕ НАСТРОЙКИ — ОСТАВЛЕНЫ КАК ЕСТЬ
+		 * ========================================================================
+		 * Ниже — то, что было в файле изначально. Не меняем, чтобы не сломать
+		 * привычное поведение админского пресета.
+		 * ---------------------------------------------------------------------- */
 
-    // Indicates whether or not the user input is trusted or not. If the input is trusted, a more expansive set of
-    // allowed tags and attributes will be used.
-	'HTML.Trusted'								=> true,
+		// === Автоформатирование ===
+		'AutoFormat.AutoParagraph'                => false,
+		'AutoFormat.DisplayLinkURI'               => false,
+		'AutoFormat.Linkify'                      => false,
+		'AutoFormat.RemoveEmpty.RemoveNbsp'       => false,
+		'AutoFormat.RemoveEmpty'                  => true,
+		'AutoFormat.RemoveSpansWithoutAttributes' => true,
 
-    // 'HTML.Trusted' = true is also enables <script> tags. It is not we really expected.
-    'HTML.ForbiddenElements'                    => ['script'],
+		// === Пользовательские фильтры ===
+		'Filter.Custom'                           => [],
 
-	'Output.FlashCompat'						=> true,
-	'Filter.YouTube'							=> true,
-	// URI
-	// 'URI.AllowedSchemes'						=> array('data' => true, 'http' => true, 'https' => true, 'mailto' => true, 'ftp' => true, 'tel' => true),
-	'URI.DisableExternal'						=> false,
-	'URI.DisableExternalResources'				=> false,
+		// === HTML и вывод ===
+		// null = использовать политику HTML Purifier по умолчанию.
+		'HTML.Allowed'                            => null,
 
-	'Attr.AllowedFrameTargets'					=> array( '_blank', '_self', '_parent', '_top'),
-	'Attr.EnableID'								=> true, // to allow anchors
-];
+		// Разрешить полноэкранный режим для встраиваемых объектов.
+		'HTML.FlashAllowFullScreen'               => true,
+
+		// Автоматически добавлять rel="nofollow" ко всем ссылкам.
+		'HTML.Nofollow'                           => true,
+
+		// Разрешить <object> и <embed> в «безопасном» режиме.
+		'HTML.SafeObject'                         => true,
+		'HTML.SafeEmbed'                          => true,
+
+		// === Режим доверия ===
+		// true — Purifier отключает почти все внутренние фильтры.
+		// Админ может верстать врезки, ставить классы, id, кастомные теги.
+		// Плата за свободу: <script>, on*-атрибуты и javascript:-схемы
+		// сами по себе НЕ вырезаются — их закрываем вручную ниже.
+		'HTML.Trusted'                            => true,
+
+		// Оригинальный чёрный список — только <script>.
+		// Расширяется в Блоке 2.
+		'HTML.ForbiddenElements'                  => ['script'],
+
+		// === Flash / YouTube ===
+		'Output.FlashCompat'                      => true,
+		'Filter.YouTube'                          => true,
+
+		// === URI ===
+		'URI.DisableExternal'                     => false,
+		'URI.DisableExternalResources'            => false,
+
+		// === Атрибуты ===
+		'Attr.AllowedFrameTargets'                => ['_blank', '_self', '_parent', '_top'],
+
+		// Разрешить id — нужен для якорей и внутренних ссылок #section.
+		'Attr.EnableID'                           => true,
+
+
+		/* ========================================================================
+		 * БЛОК 2. ДОБАВЛЕНО: ЧЁРНЫЙ СПИСОК ТЕГОВ
+		 * ========================================================================
+		 * Дополняем список ['script'] до полного набора опасных тегов.
+		 * Это перекрывает `HTML.ForbiddenElements` из Блока 1 — сработает
+		 * последняя присвоенная директива в массиве, то есть эта.
+		 *
+		 * Даже при Trusted = true эти теги будут удалены из контента.
+		 * ---------------------------------------------------------------------- */
+		'HTML.ForbiddenElements'                  => [
+
+			// Исполняемый код
+			'script',
+
+			// Подмена вёрстки сайта
+			'style',        // <style>body{display:none}</style>
+			'link',         // загрузка чужого CSS/JS
+			'meta',         // <meta http-equiv="refresh"> — редирект
+			'base',         // <base href="//evil.example"> — угон ссылок
+
+			// Подмена форм (фишинг, CSRF)
+			'form',
+			'input',
+			'textarea',
+			'select',
+			'option',
+			'button',
+
+			// Внешние встраивания — убираем ЛЮБЫЕ,
+			// YouTube-плееры идут через <iframe> и разрешены отдельно
+			// в Блоке 5 (HTML.SafeIframe + URI.SafeIframeRegexp).
+			'object',
+			'embed',
+			'applet',
+
+			// Небезопасный рендеринг
+			'canvas',
+			'svg',          // SVG умеет исполнять JS внутри себя
+			'math',         // исторически использовался для XSS
+		],
+
+
+		/* ========================================================================
+		 * БЛОК 3. ДОБАВЛЕНО: ЧЁРНЫЙ СПИСОК АТРИБУТОВ
+		 * ========================================================================
+		 * При Trusted = true Purifier пропускает onclick, onerror, onload
+		 * и прочие обработчики событий. Закрываем их вручную.
+		 *
+		 * '*@on*'   — любой атрибут, начинающийся с "on", у любого тега.
+		 *             Это onclick, onerror, onload, onmouseover, onfocus,
+		 *             onwheel, onanimationend и т.д. — сотни вариантов.
+		 * '*@formaction' — переопределение action формы.
+		 * '*@xmlns'      — ломает XHTML-парсинг.
+		 * '*@srcdoc'     — встраивание произвольного HTML в <iframe>.
+		 * 'a@ping'       — трекинг-пинг браузера при клике.
+		 * 'a@download'   — принудительное скачивание файла.
+		 * ---------------------------------------------------------------------- */
+		'HTML.ForbiddenAttributes'                => [
+			'*@on*',
+			'*@formaction',
+			'*@xmlns',
+			'*@srcdoc',
+			'a@ping',
+			'a@download',
+		],
+
+
+		/* ========================================================================
+		 * БЛОК 4. ДОБАВЛЕНО: WHITELIST СХЕМ ССЫЛОК
+		 * ========================================================================
+		 * При Trusted = true HTML Purifier перестаёт проверять схемы URL.
+		 * Значит, <a href="javascript:alert(1)">click</a> пройдёт.
+		 * Явный whitelist отсекает всё лишнее:
+		 *   http, https — обычные ссылки;
+		 *   mailto      — почта;
+		 *   tel         — телефоны.
+		 * Не проходят: javascript:, vbscript:, data:text/html, file:,
+		 *              chrome:, about: и любая другая экзотика.
+		 * ---------------------------------------------------------------------- */
+		'URI.AllowedSchemes'                      => [
+			'http'   => true,
+			'https'  => true,
+			'mailto' => true,
+			'tel'    => true,
+		],
+
+
+		/* ========================================================================
+		 * БЛОК 5. ДОБАВЛЕНО: WHITELIST ДЛЯ IFRAME
+		 * ========================================================================
+		 * Разрешаем <iframe> ТОЛЬКО из доверенных источников.
+		 * Всё остальное, включая <iframe src="/admin.php"> и
+		 * <iframe src="//evil.example">, будет удалено.
+		 * ---------------------------------------------------------------------- */
+		'HTML.SafeIframe'                         => true,
+		'URI.SafeIframeRegexp'                    => '%^(https?:)?//('
+			. 'www\.youtube(?:-nocookie)?\.com/embed/|'
+			. 'player\.vimeo\.com/video/|'
+			. 'vk\.com/video_ext\.php'
+			. ')%i',
+
+
+		/* ========================================================================
+		 * БЛОК 6. ДОБАВЛЕНО: ВЫКЛЮЧЕНИЕ FLASH / OBJECT / EMBED
+		 * ========================================================================
+		 * При Trusted = true включённые SafeObject/SafeEmbed/FlashCompat
+		 * ослабляют защиту. Выключаем их — <object>, <embed>, <applet>
+		 * и так удаляются через Блок 2.
+		 * ---------------------------------------------------------------------- */
+		'HTML.FlashAllowFullScreen'               => false,
+		'HTML.SafeObject'                         => false,
+		'HTML.SafeEmbed'                          => false,
+		'Output.FlashCompat'                      => false,
+
+
+		/* ========================================================================
+		 * БЛОК 7. ИТОГОВОЕ ПРЕДУПРЕЖДЕНИЕ
+		 * ========================================================================
+		 * Что осталось в файле сознательно ослабленным и почему:
+		 *
+		 *  • HTML.Trusted = true
+		 *      Нужно, чтобы админ мог верстать врезки (<div class="...">),
+		 *      задавать id для якорей, использовать <kbd>, <mark>, <details>,
+		 *      произвольные классы и стили в атрибуте style.
+		 *
+		 *      ВНИМАНИЕ: при Trusted = true защита работает только за счёт
+		 *      ручных чёрных списков (Блоки 2–3) и whitelist'ов (Блоки 4–5).
+		 *      Если хочешь максимально безопасный режим — поменяй на
+		 *      'HTML.Trusted' => false и задай явный HTML.Allowed.
+		 *
+		 *  • HTML.Allowed = null
+		 *      Значит, Purifier использует свою политику по умолчанию.
+		 *      Совместно с Trusted = true это очень широкий набор тегов —
+		 *      ограничения работают только через Блоки 2 и 3.
+		 *
+		 *  • HTML.Nofollow = true
+		 *      Принудительно добавляет rel="nofollow" ко всем внешним
+		 *      ссылкам. Не влияет на безопасность, но полезно для SEO.
+		 *
+		 *  • Attr.EnableID = true
+		 *      Разрешает id у элементов — нужно для якорей #section.
+		 *      Оставляем, потому что пресет только для админа.
+		 * ---------------------------------------------------------------------- */
+	];
+} else {
+
+    /* ========================================================================
+     * ORIGINAL-НАБОР — используется, когда плагин parsedown неактивен
+     * (тот же конфиг, что был в файле изначально, без изменений)
+     * ======================================================================== */
+
+	/**
+	 * HTML Purifier config set
+	 * @see http://htmlpurifier.org/live/configdoc/plain.html
+	 */
+	$htmlpurifier_preset = [
+		// Auto-format
+		'AutoFormat.AutoParagraph'					=> false,
+		'AutoFormat.DisplayLinkURI'					=> false,
+		'AutoFormat.Linkify'						=> false,
+		'AutoFormat.RemoveEmpty.RemoveNbsp'			=> false,
+		'AutoFormat.RemoveEmpty'					=> true,
+		'AutoFormat.RemoveSpansWithoutAttributes'	=> true,
+
+		// This directive can be used to add custom filters; it is nearly the equivalent of the now deprecated
+		// HTMLPurifier->addFilter() method. Specify an array of concrete implementations.
+		'Filter.Custom'								=> [],
+
+		// HTML & Output
+		'HTML.Allowed'								=> null, // All from HTML Purifier policy
+		'HTML.FlashAllowFullScreen'					=> true,
+		'HTML.Nofollow'								=> true,
+		'HTML.SafeObject'							=> true,
+		'HTML.SafeEmbed'							=> true,
+
+		// Indicates whether or not the user input is trusted or not. If the input is trusted, a more expansive set of
+		// allowed tags and attributes will be used.
+		'HTML.Trusted'								=> true,
+
+		// 'HTML.Trusted' = true is also enables <script> tags. It is not we really expected.
+		'HTML.ForbiddenElements'                    => ['script'],
+
+		'Output.FlashCompat'						=> true,
+		'Filter.YouTube'							=> true,
+		// URI
+		// 'URI.AllowedSchemes'						=> array('data' => true, 'http' => true, 'https' => true, 'mailto' => true, 'ftp' => true, 'tel' => true),
+		'URI.DisableExternal'						=> false,
+		'URI.DisableExternalResources'				=> false,
+
+		'Attr.AllowedFrameTargets'					=> array( '_blank', '_self', '_parent', '_top'),
+		'Attr.EnableID'								=> true, // to allow anchors
+	];
+}

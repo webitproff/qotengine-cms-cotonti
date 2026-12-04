@@ -24,85 +24,186 @@ defined('COT_CODE') or die('Wrong URL');
  */
 function htmlpurifier_filter($value, $name = '')
 {
-	if (Cot::$sys['parser'] == 'html') {
+    static $purifier = null;
+	
+	if (cot_plugin_active('parsedown')) {
 
-        static $purifier = null;
+		/* ---------- business logic from the FIRST event ---------- */
 
-        // Lazy loading to save performance
-		if (is_null($purifier)) {
-			define('HTMLPURIFIER_PREFIX', Cot::$cfg['plugins_dir'] . '/htmlpurifier/lib/standalone');
-			require_once Cot::$cfg['plugins_dir'] . '/htmlpurifier/lib/HTMLPurifier.standalone.php';
-			$cacheDir = Cot::$cfg['cache_dir'] . DIRECTORY_SEPARATOR . 'htmlpurifier';
-			if (!file_exists($cacheDir)) {
-                mkdir($cacheDir, 0775, true);
-            }
-			$cacheDir = realpath($cacheDir);
-
-			$config = HTMLPurifier_Config::createDefault();
-			$config->set('HTML.TidyLevel', Cot::$cfg['plugin']['htmlpurifier']['tidylevel']);
-
-			// protects theme IDs from duplication 
-			if ('nemesis' == Cot::$usr['theme']) {
-				$config->set('Attr.IDBlacklist', array('main','footer','account','powered','magnifer','search','header','nav','slider','front_image'));
-			}
-
-			if (
-                isset(Cot::$cfg['plugin']['htmlpurifier']['videoiframe']) &&
-                Cot::$cfg['plugin']['htmlpurifier']['videoiframe'] &&
-                Cot::$usr['id'] > 0
-            ) {
-				// Allow iframes from:
-				// o YouTube.com
-				// o Vimeo.com
-				$config->set('HTML.SafeIframe', true);
-				$config->set('URI.SafeIframeRegexp', '%^(http:|https:)?//(www.youtube(?:-nocookie)?.com/embed/|player.vimeo.com/video/)%');
-			}
-
-			$config->set('URI.Base', COT_ABSOLUTE_URL);
-			$config->set('URI.Host', Cot::$sys['domain']);
-
-			if (Cot::$cfg['plugin']['htmlpurifier']['rel2abs']) {
-				$config->set('URI.MakeAbsolute', true);
-			}
-			$config->set('Cache.SerializerPath', $cacheDir);
-
-			// Load preset
-			if (Cot::$usr['id'] > 0) {
-				$preset_name = 'group_' . Cot::$usr['maingrp'];
-				if (!file_exists(Cot::$cfg['plugins_dir'] . '/htmlpurifier/presets/htmlpurifier.' .
-                    "$preset_name.preset.php")) {
-					$preset_name = 'default';
+		if (in_array(Cot::$sys['parser'], ['html', 'parsedown'], true)) {
+			// Суперадмин (MainGroupId = 5) — не пропускаем через Purifier,
+			// чтобы не вырезались var(), {PHP|...} и другие конструкции
+			
+				if (
+					isset(Cot::$cfg['plugin']['htmlpurifier']['ignore_purifier']) &&
+					Cot::$cfg['plugin']['htmlpurifier']['ignore_purifier']
+				) {
+					if ((int) Cot::$usr['maingrp'] === 5) {
+						return $value;
+					}
 				}
-			} else {
-				$preset_name = 'group_1';
+			
+
+			// Lazy loading to save performance
+			if (is_null($purifier)) {
+				define('HTMLPURIFIER_PREFIX', Cot::$cfg['plugins_dir'] . '/htmlpurifier/lib/standalone');
+				require_once Cot::$cfg['plugins_dir'] . '/htmlpurifier/lib/HTMLPurifier.standalone.php';
+				$cacheDir = Cot::$cfg['cache_dir'] . DIRECTORY_SEPARATOR . 'htmlpurifier';
+				if (!file_exists($cacheDir)) {
+					mkdir($cacheDir, 0775, true);
+				}
+				$cacheDir = realpath($cacheDir);
+
+				$config = HTMLPurifier_Config::createDefault();
+				$config->set('HTML.TidyLevel', Cot::$cfg['plugin']['htmlpurifier']['tidylevel']);
+
+				// protects theme IDs from duplication
+				if ('nemesis' == Cot::$usr['theme']) {
+					$config->set('Attr.IDBlacklist', array('main','footer','account','powered','magnifer','search','header','nav','slider','front_image'));
+				}
+
+				if (
+					isset(Cot::$cfg['plugin']['htmlpurifier']['videoiframe']) &&
+					Cot::$cfg['plugin']['htmlpurifier']['videoiframe'] &&
+					Cot::$usr['id'] > 0
+				) {
+					// Allow iframes from:
+					// o YouTube.com
+					// o Vimeo.com
+					$config->set('HTML.SafeIframe', true);
+					$config->set('URI.SafeIframeRegexp', '%^(http:|https:)?//(www.youtube(?:-nocookie)?.com/embed/|player.vimeo.com/video/)%');
+				}
+
+				$config->set('URI.Base', COT_ABSOLUTE_URL);
+				$config->set('URI.Host', Cot::$sys['domain']);
+
+				if (Cot::$cfg['plugin']['htmlpurifier']['rel2abs']) {
+					$config->set('URI.MakeAbsolute', true);
+				}
+				$config->set('Cache.SerializerPath', $cacheDir);
+
+				// Load preset
+				if (Cot::$usr['id'] > 0) {
+					$preset_name = 'group_' . Cot::$usr['maingrp'];
+					if (!file_exists(Cot::$cfg['plugins_dir'] . '/htmlpurifier/presets/htmlpurifier.' .
+						"$preset_name.preset.php")) {
+						$preset_name = 'default';
+					}
+				} else {
+					$preset_name = 'group_1';
+				}
+				require_once  Cot::$cfg['plugins_dir'] . "/htmlpurifier/presets/htmlpurifier.$preset_name.preset.php";
+
+				/* config extension */
+				foreach (cot_getextplugins('htmlpurifier.config') as $pl) {
+					include $pl;
+				}
+
+				foreach ($htmlpurifier_preset as $key => $val) {
+					$config->set($key, $val);
+				}
+
+				$doctype = Cot::$cfg['plugin']['htmlpurifier']['doctype'];
+
+				if ('HTML5' == $doctype) {
+					// As HTML Purifier still don't have native HTML5 support emulate it with custom config
+					require_once cot_incfile('htmlpurifier','plug','html5');
+				} else {
+					$config->set('HTML.Doctype', $doctype);
+				}
+
+				$purifier = new HTMLPurifier($config);
 			}
-			require_once  Cot::$cfg['plugins_dir'] . "/htmlpurifier/presets/htmlpurifier.$preset_name.preset.php";
 
-            /* config extension */
-			foreach (cot_getextplugins('htmlpurifier.config') as $pl) {
-				include $pl;
-			}
+			return $purifier->purify($value);
 
-			foreach ($htmlpurifier_preset as $key => $val) {
-				$config->set($key, $val);
-			}
-
-			$doctype = Cot::$cfg['plugin']['htmlpurifier']['doctype'];
-
-			if ('HTML5' == $doctype) {
-				// As HTML Purifier still don't have native HTML5 support emulate it with custom config
-				require_once cot_incfile('htmlpurifier','plug','html5');
-			} else {
-				$config->set('HTML.Doctype', $doctype);
-			}
-
-			$purifier = new HTMLPurifier($config);
+		} else {
+			return $value;
 		}
 
-        return $purifier->purify($value);
-        
 	} else {
-		return $value;
+
+		/* ---------- business logic from the SECOND event ---------- */
+
+		if (Cot::$sys['parser'] == 'html') {
+
+
+			// Lazy loading to save performance
+			if (is_null($purifier)) {
+				define('HTMLPURIFIER_PREFIX', Cot::$cfg['plugins_dir'] . '/htmlpurifier/lib/standalone');
+				require_once Cot::$cfg['plugins_dir'] . '/htmlpurifier/lib/HTMLPurifier.standalone.php';
+				$cacheDir = Cot::$cfg['cache_dir'] . DIRECTORY_SEPARATOR . 'htmlpurifier';
+				if (!file_exists($cacheDir)) {
+					mkdir($cacheDir, 0775, true);
+				}
+				$cacheDir = realpath($cacheDir);
+
+				$config = HTMLPurifier_Config::createDefault();
+				$config->set('HTML.TidyLevel', Cot::$cfg['plugin']['htmlpurifier']['tidylevel']);
+
+				// protects theme IDs from duplication
+				if ('nemesis' == Cot::$usr['theme']) {
+					$config->set('Attr.IDBlacklist', array('main','footer','account','powered','magnifer','search','header','nav','slider','front_image'));
+				}
+
+				if (
+					isset(Cot::$cfg['plugin']['htmlpurifier']['videoiframe']) &&
+					Cot::$cfg['plugin']['htmlpurifier']['videoiframe'] &&
+					Cot::$usr['id'] > 0
+				) {
+					// Allow iframes from:
+					// o YouTube.com
+					// o Vimeo.com
+					$config->set('HTML.SafeIframe', true);
+					$config->set('URI.SafeIframeRegexp', '%^(http:|https:)?//(www.youtube(?:-nocookie)?.com/embed/|player.vimeo.com/video/)%');
+				}
+
+				$config->set('URI.Base', COT_ABSOLUTE_URL);
+				$config->set('URI.Host', Cot::$sys['domain']);
+
+				if (Cot::$cfg['plugin']['htmlpurifier']['rel2abs']) {
+					$config->set('URI.MakeAbsolute', true);
+				}
+				$config->set('Cache.SerializerPath', $cacheDir);
+
+				// Load preset
+				if (Cot::$usr['id'] > 0) {
+					$preset_name = 'group_' . Cot::$usr['maingrp'];
+					if (!file_exists(Cot::$cfg['plugins_dir'] . '/htmlpurifier/presets/htmlpurifier.' .
+						"$preset_name.preset.php")) {
+						$preset_name = 'default';
+					}
+				} else {
+					$preset_name = 'group_1';
+				}
+				require_once  Cot::$cfg['plugins_dir'] . "/htmlpurifier/presets/htmlpurifier.$preset_name.preset.php";
+
+				/* config extension */
+				foreach (cot_getextplugins('htmlpurifier.config') as $pl) {
+					include $pl;
+				}
+
+				foreach ($htmlpurifier_preset as $key => $val) {
+					$config->set($key, $val);
+				}
+
+				$doctype = Cot::$cfg['plugin']['htmlpurifier']['doctype'];
+
+				if ('HTML5' == $doctype) {
+					// As HTML Purifier still don't have native HTML5 support emulate it with custom config
+					require_once cot_incfile('htmlpurifier','plug','html5');
+				} else {
+					$config->set('HTML.Doctype', $doctype);
+				}
+
+				$purifier = new HTMLPurifier($config);
+			}
+
+			return $purifier->purify($value);
+
+		} else {
+			return $value;
+		}
 	}
 }
 

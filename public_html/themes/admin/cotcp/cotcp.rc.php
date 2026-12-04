@@ -520,12 +520,15 @@ Resources::addFile(
  *   - позволяет библиотекам работать с уже готовым DOM.
  * ===================================================================== */
 
-// Fancybox JS — модальные окна/лайтбоксы. Не нужен до DOM.
-Resources::linkFileFooter(
-    $adminThemeDir . '/assets/fancybox/fancybox.umd.js',
-    'js',
-    50
-);
+// Fancybox JS — модальные окна/лайтбоксы. 
+$wtPre = $fancyboxJs = 'lib/fancybox/js/wintag-pre.js';
+$wtPost = $fancyboxJs = 'lib/fancybox/js/wintag-post.js';
+$fancyboxJs = 'lib/fancybox/js/fancybox.umd.js';
+if (file_exists($fancyboxJs) && file_exists($wtPre) && file_exists($wtPost)) {
+    Resources::addFile($wtPre, 'js', 59);
+    Resources::addFile($fancyboxJs, 'js', 60);
+    Resources::addFile($wtPost, 'js', 61);
+}
 
 // Select2 JS — выпадающие списки с поиском. Зависит от jQuery,
 // поэтому идёт после него (jQuery подключён выше в <head>).

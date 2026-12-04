@@ -6,7 +6,7 @@ Name=HTML Purifier
 Category=editor-parser
 Description=Makes sure submitted HTML is valid and secure
 Version=1.2.2-4.15.0
-Date=2022-09-28
+Date=2026-12-04
 Author=Edward Z. Yang, Cotonti plugin by Trustmaster
 Copyright=Copyright (c) Edward Z. Yang
 Notes=Licensed under GNU LGPL
@@ -21,6 +21,7 @@ doctype=01:select:XHTML 1.0 Transitional,XHTML 1.0 Strict,HTML 4.01 Transitional
 tidylevel=02:select:none,light,medium,heavy:medium:Tidy level
 rel2abs=03:radio::0:Turn relative links into absolute
 videoiframe=05:radio::0:Allow video iframes from Youtube/Vimeo
+ignore_purifier=07:radio::0:Ignore Purifier for SUPER ADMIN (MainGroupId = 5)
 [END_COT_EXT_CONFIG]
 ==================== */
 
