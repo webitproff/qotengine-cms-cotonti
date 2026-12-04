@@ -1,0 +1,116 @@
+################ Block spamers by IP address #######################
+# https://httpd.apache.org/docs/2.4/howto/access.html
+
+
+################ Cotonti Handy URLs for Apache #######################
+
+# Below are the rules to be included in your main .htaccess file or httpd.conf
+
+# Rewrite engine options
+Options -Indexes
+RewriteEngine On
+
+
+# RewriteCond %{HTTP_HOST} ^www\.domain\.com$ [NC]
+# RewriteRule ^(.*)$ http://domain.com/$1 [L,R=301]
+
+# RewriteCond %{REQUEST_URI} ^/ru/market/cotonti/toc-page-cotonti/?$ [NC]
+# RewriteRule ^(.*)$ https://domain.com/ru/market/cotonti/plugs/toc-page-cotonti [R=301,L] 
+# RewriteCond %{REQUEST_URI} ^/en/market/cotonti/toc-page-cotonti/?$ [NC]
+# RewriteRule ^(.*)$ https://domain.com/en/market/cotonti/plugs/toc-page-cotonti [R=301,L] 
+
+# Варианты решения задачи по редиректу со старой категории на новую (в т.ч. с товарами):
+# Обязательно дописывать в .htaccess после RewriteEngine On, и до RewriteBase /
+# RewriteCond %{REQUEST_URI} ^(.*)category-old(.*)$
+# RewriteRule . %1category-new%2 [R=301,L]
+# RewriteRule ^category-old/(.*)$ /category-new/$1 [R=301,L]
+# Что при первом, что при втором варианте, будет заменяться также category-old если она есть в ЧПУ товара
+# Работает правильно такой вариант редиректа:
+# RewriteRule ^old(/.*|)$ /new/$1 [R=301,L]
+# Server-relative path to Cotonti. Replace it with your path if you run Cotonti
+# in a subfolder
+
+# RewriteCond %{REQUEST_URI} ^(.*)Cotonti(.*)$
+# RewriteRule . %1cotonti%2 [R=301,L]
+# RewriteRule ^Cotonti/(.*)$ /cotonti/$1 [R=301,L]
+RewriteBase "/"
+
+RewriteRule ^sitemap-forums\.xml$ index.php?r=sitemap_forums [L]
+RewriteRule ^sitemap-forums-index\.xml$ index.php?r=sitemap_forums&a=index [L]
+
+# Language selector
+RewriteRule ^(ru|en|ua)/(.*) $2?l=$1 [QSA,NC,NE,DPI]
+
+# Sitemap shortcut
+RewriteRule ^sitemap\.xml$ index.php?r=sitemap [L]
+
+RewriteRule ^sitemap-users\.xml$ index.php?r=sitemap_users [L]
+RewriteRule ^sitemap-users-index\.xml$ index.php?r=sitemap_users&a=index [L]
+
+# ==========================================================
+# Sitemap Pages – multilingual sitemap for the Page module (Cotonti)
+# https://github.com/webitproff/sitemap-pages-xml-i18n-cotonti
+# ==========================================================
+RewriteRule ^sitemap-pages\.xml$ index.php?r=sitemap_pages [QSA,L]
+RewriteRule ^(en|ru|pl|ua)/sitemap-pages\.xml$ index.php?r=sitemap_pages&l=$1 [QSA,L]
+RewriteRule ^sitemap-pages-index\.xml$ index.php?r=sitemap_pages&a=index [QSA,L]
+
+# ==========================================================
+# Sitemap Market – multilingual sitemap for the Market module (Cotonti)
+# https://github.com/webitproff/sitemap-market-xml-i18n-cotonti
+# ==========================================================
+RewriteRule ^sitemap-market\.xml$ index.php?r=sitemap_market [QSA,L]
+RewriteRule ^(en|ru|pl|ua)/sitemap-market\.xml$ index.php?r=sitemap_market&l=$1 [QSA,L]
+RewriteRule ^sitemap-market-index\.xml$ index.php?r=sitemap_market&a=index [QSA,L]
+
+# Admin area and message are special scripts
+RewriteRule ^admin/([a-z0-9]+) admin.php?m=$1 [QSA,NC,NE,L]
+RewriteRule ^(admin|login|message)(/|\?|$) $1.php [QSA,NC,NE,L]
+
+# ========== Market PRO: витрины продавцов ==========
+
+# Список всех продавцов
+RewriteRule ^market/vendors/?$ index.php?e=market&m=vendors [L,QSA]
+
+# Витрина конкретного продавца по имени
+RewriteRule ^market/vendor/([^/]+)/?$ index.php?e=market&m=vendor&u=$1 [L,QSA]
+
+# Витрина продавца с фильтром по категории
+RewriteRule ^market/vendor/([^/]+)/([^/]+)/?$ index.php?e=market&m=vendor&u=$1&c=$2 [L,QSA]
+
+# Комбинированный вариант: vendor-<id>-<username>
+RewriteRule ^market/vendor-([0-9]+)-([^/]+)/?$ index.php?e=market&m=vendor&uid=$1&u=$2 [L,QSA]
+
+
+# users
+
+RewriteRule ^customers/?$ index.php?e=users&group=customer [QSA,NC,NE,L]
+RewriteRule ^contractors/?$ index.php?e=users&group=contractor [QSA,NC,NE,L]
+RewriteRule ^customers/([a-zA-Z0-9_./%-]+)/?$ index.php?e=users&group=customer&cat=$1 [QSA,NC,NE,L]
+RewriteRule ^contractors/([a-zA-Z0-9_./%-]+)/?$ index.php?e=users&group=contractor&cat=$1 [QSA,NC,NE,L]
+# users profile tabs
+RewriteRule ^users/([^/]+)/tab/([^/]+)/([^/]+)/?$ index.php?e=users&m=details&u=$1&tab=$2&cat=$3 [QSA,NC,NE,L]
+RewriteRule ^users/([^/]+)/tab/([^/]+)/?$ index.php?e=users&m=details&u=$1&tab=$2 [QSA,NC,NE,L]
+# RewriteRule ^users/([^/]+)/?$ index.php?e=users&m=details&u=$1 [QSA,NC,NE,L]
+# users
+
+
+# forums
+RewriteRule ^forums/([a-zA-Z0-9_./%-]+)/topic([0-9]+)/page([0-9]+)?$ index.php?e=forums&m=posts&q=$2&d=$3 [QSA,NC,NE,L]
+RewriteRule ^forums/([a-zA-Z0-9_./%-]+)/topic([0-9]+)?$ index.php?e=forums&m=posts&q=$2 [QSA,NC,NE,L]
+RewriteRule ^forums/([a-zA-Z0-9_./%-]+)/post([0-9]+)?$ index.php?e=forums&m=posts&id=$2 [QSA,NC,NE,L]
+RewriteRule ^forums/([a-zA-Z0-9_./%-]+)/([a-zA-Z0-9_%-]+)/page([0-9]+)?$ index.php?e=forums&m=topics&s=$2&d=$3 [QSA,NC,NE,L]
+RewriteRule ^forums/([a-zA-Z0-9_./%-]+)/([a-zA-Z0-9_%-]+)/?$ index.php?e=forums&m=topics&s=$2 [QSA,NC,NE,L]
+RewriteRule ^forums/([a-zA-Z0-9_%-]+)/?$ index.php?e=forums&c=$1 [QSA,NC,NE,L]
+RewriteRule ^forums/?$ index.php?e=forums [QSA,NC,NE,L]
+
+# System category has priority over /system folder
+RewriteRule ^system/?$  index.php?rwr=system [QSA,NC,NE,L]
+
+# All the rest goes through standard rewrite gateway
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([^?]+) index.php?rwr=$1 [QSA,NC,NE,L]
+
+
+
