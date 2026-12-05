@@ -3,46 +3,46 @@
  * Russian Language File for SeoPagePro plugin for CMF Cotonti v.1.0+, PHP v.8.5+, MySQL v.8.4
  * Filename: seopagepro.ru.lang.php
  * Purpose: Russian localization. Defines strings.
- * Date: Dec 1th, 2026
+ * Date: Dec 5th, 2026
  * @package SeoPagePro
- * @version 3.1.3
- * @copyright (c) webitproff 2026 https://github.com/webitproff or https://abuyfile.com/users/webitproff
+ * @version 3.2.0
+ * @copyright (c) webitproff 2026 https://github.com/webitproff
  * @license BSD
  */
 
-
- 
 defined('COT_CODE') or die('Wrong URL.');
 
 /**
  * Plugin Config
  */
-
 $L['cfg_seopagepro_type_og'] = 'Тип контента для Open Graph';
-$L['cfg_seopagepro_type_og_hint'] = 'только для показа в разметке Open Graph';
+$L['cfg_seopagepro_type_og_hint'] = 'только для показа в разметке Open Graph (og:type)';
 
 $L['cfg_seopagepro_type_ldjson'] = 'Тип контента для Schema.org';
-$L['cfg_seopagepro_type_ldjson_hint'] = 'только для показа в разметке JSON-LD';
+$L['cfg_seopagepro_type_ldjson_hint'] = 'только для показа в разметке JSON-LD (@type)';
 
-$L['cfg_nonlogo'] = 'Default Logo path';
-$L['cfg_nonlogo_hint'] = 'plugins/seopagepro/img/logo.webp (no domain)';
+$L['cfg_nonlogo'] = 'Логотип сайта (publisher.logo)';
+$L['cfg_nonlogo_hint'] = 'путь без домена, например plugins/seopagepro/img/logo.webp';
 
-$L['cfg_nonimage'] = 'Default image path';
-$L['cfg_nonimage_hint'] = 'plugins/seopagepro/img/image.webp (no domain)';
+$L['cfg_nonimage'] = 'Картинка по умолчанию';
+$L['cfg_nonimage_hint'] = 'путь без домена. Используется, если у страницы нет картинки нужного типа в pageimages';
 
-$L['cfg_maxrelated'] = 'Maximum related posts per page';
-$L['cfg_maxrelated_hint'] = 'в карточке статьи будут показаны другие товары из этой категории';
+$L['cfg_maxrelated'] = 'Максимум связанных публикаций';
+$L['cfg_maxrelated_hint'] = 'в карточке страницы будут показаны другие страницы этой же категории, 0 = не показывать';
 
+$L['cfg_image_type'] = 'Тип картинки из pageimages';
+$L['cfg_image_type_hint'] = 'код типа (по умолчанию cover). Берётся для og:image, twitter:image и JSON-LD';
+
+$L['cfg_ldjson_desc_max'] = 'Длина description в JSON-LD';
+$L['cfg_ldjson_desc_max_hint'] = 'символов; описание режется по границе слова';
 
 /**
  * Plugin Info
  */
 $L['info_name'] = 'Seo Page Pro';
-$L['info_desc'] = 'Форсируем SEO-возможности модуля Page в Cotonti, добавляем мета-теги, Open Graph, Twitter Card, структурированные данные JSON-LD Schema.org, извлечение ключевых слов, оценку времени чтения и функционал связанных статей.';
+$L['info_desc'] = 'SEO-возможности модуля Page: мета-описание, Open Graph, Twitter Card, JSON-LD Schema.org (BlogPosting и BreadcrumbList), время чтения и связанные публикации. Картинки берутся из плагина pageimages.';
 $L['info_notes'] = '';
-
 
 $L['seopagepro_related'] = 'Связанные публикации';
 $L['seopagepro_read_time'] = 'минут чтения';
-$L['seopagepro_unknown_author'] = 'Неизвестный продавец';
-$L['seopagepro_stop_words'] = 'и,в,на,с,по,для,это,как,что,а,у,к,от,до,а,без,более,бы,был,была,были,было,быть,в,вам,вас,весь,во,вот,все,всего,всех,вы,где,да,даже,для,до,его,ее,если,есть,еще,же,за,здесь,и,из,или,им,их,к,как,когда,кто,ли,либо,мне,может,мы,на,надо,наш,не,него,нее,нет,ни,них,но,ну,о,об,однако,он,она,они,оно,от,перед,по,под,после,потом,потому,почти,при,про,раз,разве,с,сам,свое,свои,себе,себя,сей,сколько,со,совсем,так,там,те,тем,теперь,то,того,тоже,той,только,том,ты,у,уже,хотя,чего,чей,чем,что,чтобы,чье,чья,эта,эти,это,я,всё,меня,чтобы,потом,они,если,тут,сразу,что-то';
+$L['seopagepro_unknown_author'] = 'Неизвестный автор';

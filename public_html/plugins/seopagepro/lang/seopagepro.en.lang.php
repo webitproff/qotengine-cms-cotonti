@@ -1,35 +1,48 @@
 <?php
 /**
- * English Language File for SeoPagePro plugin for CMF Cotonti Siena v.0.9.26, PHP v.8.4+, MySQL v.8.0
+ * English Language File for SeoPagePro plugin for CMF Cotonti v.1.0+, PHP v.8.5+, MySQL v.8.4
  * Filename: seopagepro.en.lang.php
  * Purpose: English localization. Defines strings.
- * Date: Dec 20th, 2025
+ * Date: Dec 5th, 2026
  * @package SeoPagePro
- * @version 3.0.3
- * @copyright (c) webitproff 2025 https://github.com/webitproff or https://abuyfile.com/users/webitproff
+ * @version 3.2.0
+ * @copyright (c) webitproff 2026 https://github.com/webitproff
  * @license BSD
  */
+
 defined('COT_CODE') or die('Wrong URL.');
+
 /**
  * Plugin Config
  */
 $L['cfg_seopagepro_type_og'] = 'Content type for Open Graph';
-$L['cfg_seopagepro_type_og_hint'] = 'for displaying only in the Open Graph markup';
+$L['cfg_seopagepro_type_og_hint'] = 'used only in the Open Graph markup (og:type)';
+
 $L['cfg_seopagepro_type_ldjson'] = 'Content type for Schema.org';
-$L['cfg_seopagepro_type_ldjson_hint'] = 'for displaying only in the JSON-LD markup';
-$L['cfg_nonlogo'] = 'Default Logo path';
-$L['cfg_nonlogo_hint'] = 'plugins/seopagepro/img/logo.webp (no domain)';
-$L['cfg_nonimage'] = 'Default image path';
-$L['cfg_nonimage_hint'] = 'plugins/seopagepro/img/image.webp (no domain)';
+$L['cfg_seopagepro_type_ldjson_hint'] = 'used only in the JSON-LD markup (@type)';
+
+$L['cfg_nonlogo'] = 'Site logo (publisher.logo)';
+$L['cfg_nonlogo_hint'] = 'path without domain, e.g. plugins/seopagepro/img/logo.webp';
+
+$L['cfg_nonimage'] = 'Default image';
+$L['cfg_nonimage_hint'] = 'path without domain. Used when the page has no image of the chosen type in pageimages';
+
 $L['cfg_maxrelated'] = 'Maximum related posts per page';
-$L['cfg_maxrelated_hint'] = 'other items from this category will be shown in the article card';
+$L['cfg_maxrelated_hint'] = 'other pages of the same category are shown on the page, 0 = do not show';
+
+$L['cfg_image_type'] = 'pageimages image type';
+$L['cfg_image_type_hint'] = 'type code (cover by default). Used for og:image, twitter:image and JSON-LD';
+
+$L['cfg_ldjson_desc_max'] = 'Description length in JSON-LD';
+$L['cfg_ldjson_desc_max_hint'] = 'characters; the text is cut at a word boundary';
+
 /**
  * Plugin Info
  */
 $L['info_name'] = 'Seo Page Pro';
-$L['info_desc'] = 'Enhances the SEO capabilities of the Page module in Cotonti, adding meta tags, Open Graph, Twitter Card, JSON-LD Schema.org structured data, keyword extraction, reading time estimation, and related articles functionality.';
-$L['info_notes'] = 'Requires: Cotonti Siena Page module v.0.9.26+, PHP 8.4+, MySQL 8.0+';
-$L['seopagepro_related'] = 'Related Posts';
-$L['seopagepro_read_time'] = 'minutes read';
-$L['seopagepro_unknown_author'] = 'Unknown Author';
-$L['seopagepro_stop_words'] = 'and,in,on,with,for,this,as,what,that,by,from,to,without,more,was,were,be,are,you,all,everything,everybody,where,yes,even,for,to,his,her,if,is,more,that,at,here,or,they,we,need,our,no,none,of,but,well,on,about,however,he,she,they,it,from,before,after,then,because,almost,by,or,once,too,some,also,now,then,that,whatsoever';
+$L['info_desc'] = 'SEO features for the Page module: meta description, Open Graph, Twitter Card, JSON-LD Schema.org (BlogPosting and BreadcrumbList), reading time and related posts. Images come from the pageimages plugin.';
+$L['info_notes'] = '';
+
+$L['seopagepro_related'] = 'Related posts';
+$L['seopagepro_read_time'] = 'min read';
+$L['seopagepro_unknown_author'] = 'Unknown author';

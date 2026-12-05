@@ -1,35 +1,48 @@
 <?php
 /**
- * Українська мовна версія для плагіна SeoPagePro для CMF Cotonti Siena v.0.9.26, PHP v.8.4+, MySQL v.8.0
- * Назва файлу: seopagepro.ua.lang.php
- * Мета: Українська локалізація. Визначення рядків.
- * Дата: 20 грудня 2025
+ * Ukrainian Language File for SeoPagePro plugin for CMF Cotonti v.1.0+, PHP v.8.5+, MySQL v.8.4
+ * Filename: seopagepro.ua.lang.php
+ * Purpose: Ukrainian localization. Defines strings.
+ * Date: Dec 5th, 2026
  * @package SeoPagePro
- * @version 3.0.3
- * @copyright (c) webitproff 2025 https://github.com/webitproff або https://abuyfile.com/users/webitproff
+ * @version 3.2.0
+ * @copyright (c) webitproff 2026 https://github.com/webitproff
  * @license BSD
  */
-defined('COT_CODE') or die('Невірний URL.');
+
+defined('COT_CODE') or die('Wrong URL.');
+
 /**
- * Налаштування плагіна
+ * Plugin Config
  */
 $L['cfg_seopagepro_type_og'] = 'Тип контенту для Open Graph';
-$L['cfg_seopagepro_type_og_hint'] = 'тільки для відображення в розмітці Open Graph';
+$L['cfg_seopagepro_type_og_hint'] = 'лише для розмітки Open Graph (og:type)';
+
 $L['cfg_seopagepro_type_ldjson'] = 'Тип контенту для Schema.org';
-$L['cfg_seopagepro_type_ldjson_hint'] = 'тільки для відображення в розмітці JSON-LD';
-$L['cfg_nonlogo'] = 'Шлях до логотипу за замовчуванням';
-$L['cfg_nonlogo_hint'] = 'plugins/seopagepro/img/logo.webp (без домену)';
-$L['cfg_nonimage'] = 'Шлях до зображення за замовчуванням';
-$L['cfg_nonimage_hint'] = 'plugins/seopagepro/img/image.webp (без домену)';
-$L['cfg_maxrelated'] = 'Максимальна кількість пов’язаних публікацій на сторінці';
-$L['cfg_maxrelated_hint'] = 'в картці статті будуть показані інші статті з цієї категорії';
+$L['cfg_seopagepro_type_ldjson_hint'] = 'лише для розмітки JSON-LD (@type)';
+
+$L['cfg_nonlogo'] = 'Логотип сайту (publisher.logo)';
+$L['cfg_nonlogo_hint'] = 'шлях без домену, наприклад plugins/seopagepro/img/logo.webp';
+
+$L['cfg_nonimage'] = 'Зображення за замовчуванням';
+$L['cfg_nonimage_hint'] = 'шлях без домену. Використовується, якщо в сторінки немає зображення потрібного типу в pageimages';
+
+$L['cfg_maxrelated'] = 'Максимум пов’язаних публікацій';
+$L['cfg_maxrelated_hint'] = 'на сторінці показуються інші сторінки цієї ж категорії, 0 = не показувати';
+
+$L['cfg_image_type'] = 'Тип зображення з pageimages';
+$L['cfg_image_type_hint'] = 'код типу (за замовчуванням cover). Береться для og:image, twitter:image та JSON-LD';
+
+$L['cfg_ldjson_desc_max'] = 'Довжина description у JSON-LD';
+$L['cfg_ldjson_desc_max_hint'] = 'символів; опис обрізається по межі слова';
+
 /**
- * Інформація про плагін
+ * Plugin Info
  */
 $L['info_name'] = 'Seo Page Pro';
-$L['info_desc'] = 'Посилює SEO можливості модуля Page в Cotonti, додаючи мета-теги, Open Graph, Twitter Card, структуровані дані JSON-LD Schema.org, витягування ключових слів, оцінку часу на читання та функціональність пов’язаних статей.';
-$L['info_notes'] = 'Необхідно: модуль Page для Cotonti Siena v.0.9.26+, PHP 8.4+, MySQL 8.0+';
+$L['info_desc'] = 'SEO-можливості модуля Page: мета-опис, Open Graph, Twitter Card, JSON-LD Schema.org (BlogPosting та BreadcrumbList), час читання та пов’язані публікації. Зображення беруться з плагіна pageimages.';
+$L['info_notes'] = '';
+
 $L['seopagepro_related'] = 'Пов’язані публікації';
-$L['seopagepro_read_time'] = 'хвилин на читання';
+$L['seopagepro_read_time'] = 'хв читання';
 $L['seopagepro_unknown_author'] = 'Невідомий автор';
-$L['seopagepro_stop_words'] = 'і,в,на,з,по,для,це,як,що,а,у,к,від,до,без,більше,був,була,були,було,бути,в,вам,вас,весь,во,вот,все,всього,всіх,ви,де,так,навіть,для,до,його,її,якщо,є,ще,ж,за,тут,із,або,їм,їх,к,як,коли,хто,чи,може,ми,на,потрібно,наш,не,його,неї,ні,ніїх,але,ну,про,якщо,щоб,це,я,все,мене,вони,якщо,відразу,щось';
