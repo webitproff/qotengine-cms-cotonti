@@ -15,7 +15,7 @@ $msgrTpl->assign(msgr_tpl_vars());
 $msgrTpl->assign([
 	'MSGR_LOGGED'    => (Cot::$usr['id'] > 0),
 	'MSGR_LOCKED'    => (Cot::$usr['id'] > 0 && msgr_gate_state((int) Cot::$usr['id']) === 'locked'),
-	'MSGR_LOGIN_URL' => cot_url('users', 'm=auth'),
+	'MSGR_LOGIN_URL' => cot_url('login'),
 ]);
 cot_display_messages($msgrTpl);
 $msgrTpl->parse('MAIN');
