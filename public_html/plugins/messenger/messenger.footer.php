@@ -15,6 +15,13 @@ Order=50
  */
 defined('COT_CODE') or die('Wrong URL.');
 
+// E-mail notifications about unread messages (v1.3.0; with active crontools msgr_notify_tick() does nothing, see v1.4.0). There is no cron in Cotonti, so any page view of any visitor (guests included)
+// may start a run; it is cheap when nothing is due (one UPDATE on one row) and the work itself is done after the page was delivered.
+if (!empty(Cot::$cfg['plugin']['messenger']['mail_admin']) || !empty(Cot::$cfg['plugin']['messenger']['mail_users'])) {
+	require_once cot_incfile('messenger', 'plug', 'notify');
+	msgr_notify_tick();
+}
+
 if (Cot::$usr['id'] > 0 && !defined('COT_ADMIN') && cot_auth('plug', 'messenger', 'R')) {
 	require_once cot_incfile('messenger', 'plug');
 	msgr_lang_load();

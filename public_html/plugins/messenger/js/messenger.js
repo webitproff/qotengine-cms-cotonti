@@ -2,7 +2,7 @@
  * File: messenger.js
  * Path: plugins/messenger/js/messenger.js
  *
- * Messenger client (version 1.2.0). Runs on every page for signed-in users (header counter, persistent popups, sounds,
+ * Messenger client (version 1.5.3). Runs on every page for signed-in users (header counter, persistent popups, sounds,
  * "write" button on profiles) and fills the interface of the messenger page.
  *
  * What lives here and why (everything else is in PHP and in tpl/messenger.widget.tpl):
@@ -177,10 +177,25 @@
 		return fenceSplit(text).map(function (x) { return x[0] ? '```' + x[1] + '```' : smileys(x[1]); }).join('');
 	}
 
-	/* ====================================================== sounds (Web Audio, no files) */
+	/* ====================================================== sounds (audio files played through Web Audio; synthesised sounds are the fallback) */
 
+	// Sound files: plugins/messenger/sounds/NN-name.mp3 (replace a file by another one with the same name to change a sound).
+	//   01-incoming       a message in a dialog you are not looking at
+	//   02-incoming-admin the same for the administrator (the user set in the plugin setting "support_uid")
+	//   03-inchat         a message in the dialog that is open now
+	//   04-sent           your message was sent
+	//   05-invite         an invitation to a group chat
+	//   06-error          an error
+	//   07-click          switching the sounds on
+	// ONE audio context is created when the page loads and the files are decoded at once. A sound is played the moment the message arrives
+	// whenever the browser lets the page make sound (the visitor has touched the page once, or the site is allowed to play sound).
+	// A sound is never scheduled on a suspended context (that was heard as a cut-off scrap after the next click). If the browser refuses,
+	// the sound is kept and played completely on the next touch that does not leave the page; meanwhile a hint is shown and the title blinks.
 	var Snd = (function () {
-		var ctx = null, on = (lsGet('msgr_sound') !== '0') && B.sounds !== false;
+		var on = (lsGet('msgr_sound') !== '0') && B.sounds !== false;
+		var files = { incoming: '01-incoming', incomingAdmin: '02-incoming-admin', inchat: '03-inchat', sent: '04-sent', invite: '05-invite', error: '06-error', click: '07-click' };
+		var base = (B.sfx && B.sfx.base) || '';
+		var ctx = null, bufs = {}, pending = null, blink = null, hinted = false, title0 = document.title;
 
 		function ac() {
 			if (!ctx) {
@@ -188,7 +203,7 @@
 				if (!C) { return null; }
 				try { ctx = new C(); } catch (e) { return null; }
 			}
-			if (ctx.state === 'suspended' && ctx.resume) { ctx.resume(); }
+			if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) { /* ignore */ } }
 			return ctx;
 		}
 
@@ -245,16 +260,116 @@
 			error: function () { tone(180, 0, 0.16, 0.1, 'triangle', 120); },
 			click: function () { tone(1400, 0, 0.03, 0.05, 'sine'); }
 		};
+		sounds.incomingAdmin = function () { var f = [1319, 1319, 1319, 1760], d = [0.09, 0.09, 0.09, 0.3], t = 0; for (var k = 0; k < 2; k++) { for (var i = 0; i < 4; i++) { tone(f[i], t, d[i], 0.2, 'square'); t += d[i] + 0.05; } t += 0.2; } };
 
-		document.addEventListener('pointerdown', function () { if (on) { ac(); } }, { passive: true });
+
+
+		function loadBuffers() {
+			var c = ac();
+			if (!c || !window.fetch || !base) { return; }
+			Object.keys(files).forEach(function (n) {
+				fetch(base + files[n] + '.mp3?v=' + encodeURIComponent(B.ver || ''), { credentials: 'same-origin' })
+					.then(function (r) { if (!r.ok) { throw new Error('http ' + r.status); } return r.arrayBuffer(); })
+					.then(function (ab) {
+						return new Promise(function (ok, bad) { var p = c.decodeAudioData(ab, ok, bad); if (p && p.then) { p.then(ok, bad); } });
+					})
+					.then(function (buf) { bufs[n] = buf; })
+					.catch(function () { /* no file: the synthesised sound is used */ });
+			});
+		}
+
+		function attention(onOff) {
+			if (!onOff) { if (blink) { clearInterval(blink); blink = null; document.title = title0; } return; }
+			if (blink) { return; }
+			var flip = false;
+			blink = setInterval(function () { flip = !flip; document.title = flip ? '(!) ' + title0 : title0; }, 900);
+		}
+
+		// only called while the context is running
+		function emit(name) {
+			var c = ctx;
+			try {
+				if (bufs[name]) {
+					var src = c.createBufferSource(), g = c.createGain();
+					src.buffer = bufs[name];
+					g.gain.value = 1;
+					src.connect(g);
+					g.connect(c.destination);
+					src.start(0);
+				} else if (sounds[name]) {
+					sounds[name]();
+				}
+			} catch (e) { /* ignore */ }
+		}
+
+		function block(name) {
+			if (name === 'click' || name === 'sent' || name === 'error') { return; }
+			if (!hinted && B.lang && B.lang.snd_blocked) { hinted = true; try { toast(B.lang.snd_blocked, { ms: 9000 }); } catch (e) { /* ignore */ } }
+			pending = name;
+			attention(true);
+		}
+
+		function start(name) {
+			var c = ac();
+			if (!c) { return; }
+			if (c.state === 'running') { emit(name); return; }
+			var done = false;
+			var go = function () { if (done) { return; } done = true; if (c.state === 'running') { emit(name); } else { block(name); } };
+			try {
+				var p = c.resume();
+				if (p && p.then) { p.then(go, go); }
+			} catch (e) { /* ignore */ }
+			setTimeout(go, 300);      // Firefox leaves resume() pending when the page may not make sound yet
+		}
+
+		// a touch of the page (click, key, tap): the context may be resumed now; the sound that was refused before is played in full
+		function touch(ev) {
+			var c = ac();
+			if (!c || !on) { return; }
+			var after = function () {
+				if (c.state !== 'running') { return; }
+				attention(false);
+				if (pending) {
+					var n = pending, a = ev && ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+					pending = null;
+					// a click on a link leaves the page at once and would cut the sound off: the dialog opens and shows the message instead
+					if (!(a && a.getAttribute('href') && a.getAttribute('href').charAt(0) !== '#')) { emit(n); }
+				}
+			};
+			if (c.state === 'running') { after(); } else {
+				try { var p = c.resume(); if (p && p.then) { p.then(after, function () { /* ignore */ }); } } catch (e) { /* ignore */ }
+			}
+			if (B.isSupport && window.Notification && Notification.permission === 'default') {
+				try { Notification.requestPermission(); } catch (e) { /* ignore */ }   // asked on a gesture; the browser remembers the answer
+			}
+		}
+		['pointerdown', 'mousedown', 'keydown', 'touchstart', 'click'].forEach(function (ev) { document.addEventListener(ev, touch, { capture: true, passive: true }); });
+		document.addEventListener('visibilitychange', function () { if (!document.hidden && !pending) { attention(false); } });
+		if (on) { loadBuffers(); }
+
+		// the administrator: a desktop notification (the browser keeps the permission, the operating system plays its own sound) when the page
+		// is in the background or the browser has not let it make sound yet
+		function desktop(n) {
+			if (!B.isSupport || !window.Notification || Notification.permission !== 'granted' || !(document.hidden || !ctx || ctx.state !== 'running')) { return; }
+			try {
+				var body = n.kind === 'invite' ? (n.title || '') : ((n.from ? n.from + ': ' : '') + (n.preview || ''));
+				var nt = new Notification(title0, { body: body, tag: 'msgr-' + (n.chat_id || n.id), silent: false });
+				nt.onclick = function () { try { window.focus(); } catch (e) { /* ignore */ } nt.close(); };
+			} catch (e) { /* ignore */ }
+		}
 
 		return {
-			play: function (name) { if (on && sounds[name]) { try { sounds[name](); } catch (e) { /* ignore */ } } },
+			desktop: desktop,
+			play: function (name) {
+				if (!on) { return; }
+				if (B.isSupport && (name === 'incoming' || name === 'inchat')) { name = 'incomingAdmin'; }
+				start(name);
+			},
 			isOn: function () { return on; },
 			toggle: function () {
 				on = !on;
 				lsSet('msgr_sound', on ? '1' : '0');
-				if (on) { sounds.click(); }
+				if (on) { loadBuffers(); start('click'); } else { attention(false); pending = null; }
 				return on;
 			}
 		};
@@ -271,7 +386,8 @@
 		if (fab || document.querySelector('.msgr-hdr') || isApp) { return; }
 		var b = build('fab');
 		fab = b.root;
-		fab.href = url('home', '');
+		// the round button leads to the dialog with the support user; the address is built by the server (B.urls.support)
+		fab.href = (B.urls && B.urls.support) ? B.urls.support : url('home', '');
 		document.body.appendChild(fab);
 	}
 
@@ -443,12 +559,12 @@
 		if (!s || !s.success) { return; }
 		var maxTs = seenTs, fresh = null;
 		(s.notifs || []).forEach(function (n) {
-			if (n.ts > seenTs && !(n.kind === 'message' && n.chat_id === viewing())) {
+			if (n.ts > seenTs && !(n.kind === 'message' && n.chat_id === viewing() && !document.hidden)) {
 				if (!fresh || n.kind === 'invite') { fresh = n; }
 			}
 			if (n.ts > maxTs) { maxTs = n.ts; }
 		});
-		if ((!firstSync || hadSeen) && fresh) { Snd.play(fresh.kind === 'invite' ? 'invite' : 'incoming'); }
+		if ((!firstSync || hadSeen) && fresh) { Snd.play(fresh.kind === 'invite' ? 'invite' : 'incoming'); Snd.desktop(fresh); }
 		firstSync = false;
 		if (maxTs > seenTs) { seenTs = maxTs; ssSet('msgr_seen', String(seenTs)); }
 		setCounters(s.unread || 0, s.invites || 0);

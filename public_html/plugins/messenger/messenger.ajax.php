@@ -52,6 +52,9 @@ try {
     switch ($action) {
         case 'sync':
             $data = msgr_sync($uid, $unlocked);
+            // the background check of an open page is the clock of the delayed e-mail (once a minute for the whole site, only without crontools)
+            require_once cot_incfile('messenger', 'plug', 'notify');
+            msgr_notify_tick(true);
             break;
         case 'unlock':
             $data = msgr_unlock($uid, isset($_POST['pwd']) ? (string) $_POST['pwd'] : '');

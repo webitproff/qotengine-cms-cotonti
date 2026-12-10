@@ -186,7 +186,7 @@ $L['msgr_err_locked'] = 'Dialogs are locked: enter the access password.';
 $L['msgr_err_del'] = 'This message cannot be deleted.';
 $L['msgr_admin_on'] = 'on';
 $L['msgr_admin_off'] = 'off';
-$L['msgr_admin_schema_old'] = 'The database does not match version 1.2.0. Missing or obsolete:';
+$L['msgr_admin_schema_old'] = 'The database does not match version 1.3.0. Missing or obsolete:';
 $L['msgr_admin_migrate'] = 'Update the database';
 $L['msgr_admin_migrated'] = 'Database updated';
 $L['msgr_admin_pwd_title'] = 'Dialog access passwords';
@@ -205,3 +205,19 @@ $L['msgr_admin_pwd_reset_done'] = 'Password of user #%d was reset, they will set
 $L['msgr_admin_pwd_empty'] = 'No passwords yet.';
 $L['msgr_admin_mode_allow'] = 'Personal passwords allowed';
 $L['msgr_admin_pwd_users'] = 'Users with a password';
+
+// ---- version 1.3.0: round button -> dialog with the administrator, e-mail notifications about unread messages
+$L['cfg_support_uid'] = 'ID of the user (administrator) the round message button leads to';
+$L['cfg_mail_admin'] = 'E-mail the administrator when a message stays unread';
+$L['cfg_mail_admin_min'] = 'Minutes before the administrator is e-mailed about an unread message (0 = at once, when the message is sent)';
+$L['cfg_mail_users'] = 'E-mail other users once when they have unread messages';
+$L['cfg_mail_users_min'] = 'Minutes before other users are e-mailed about unread messages';
+$L['msgr_support_title'] = 'Write to the administrator';
+$L['msgr_admin_mail_adm_subject'] = '{site}: message from {name} unread for {min} min.';
+$L['msgr_admin_mail_adm_body'] = "On \"{site}\" the user {name} (ID {id}) sent you {cnt} messages. They have been unread for {min} min.\n\nProfile: {profile}\n\nFirst unread ({first_time}):\n{first}\n\nLatest ({last_time}):\n{last}\n\nOpen the dialog: {link}\n";
+$L['msgr_admin_mail_adm_body_one'] = "On \"{site}\" the user {name} (ID {id}) sent you a message that has been unread for {min} min.\n\nProfile: {profile}\n\nMessage ({first_time}):\n{first}\n\nOpen the dialog: {link}\n";
+$L['msgr_admin_mail_usr_subject'] = '{site}: you have unread messages ({cnt})';
+$L['msgr_admin_mail_usr_body'] = "Hello {name}!\n\nOn \"{site}\" you have unread messages: {cnt}.\n\n{list}\n\nOpen your messages: {link}\n\nThis e-mail is sent once, until you have read your messages.\n";
+$L['msgr_admin_mail_usr_item'] = '- {from}: {cnt} new, latest: "{text}"';
+$L['msgr_snd_blocked'] = 'The browser blocked the sound. Click anywhere on the page or allow sound for this site in the browser settings.';
+$L['cfg_mail_admin_online'] = 'Send the e-mail to the administrator also while he is online';

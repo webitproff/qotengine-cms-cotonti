@@ -9,7 +9,7 @@
  */
 defined('COT_CODE') or die('Wrong URL.');
 
-const MSGR_VERSION = '1.2.0';
+const MSGR_VERSION = '1.5.3';
 
 require_once __DIR__ . '/messenger.security.php';
 
@@ -184,6 +184,62 @@ function msgr_url(string $mode = 'home', array $params = [], bool $raw = false):
         $p['m'] = $mode;
     }
     return cot_url('plug', array_merge($p, $params), '', $raw);
+}
+
+/**
+ * The account the round message button leads to (the administrator / support). The id comes ONLY from the plugin
+ * settings (never from the request), so a link cannot be forged to point the button at somebody else.
+ * Returns 0 when the setting is empty or the account does not exist / is blocked.
+ */
+function msgr_support_uid(): int
+{
+    static $cache = null;
+    if ($cache === null) {
+        $id    = (int) msgr_cfg('support_uid', 0);
+        $cache = ($id > 0 && msgr_user_ok($id)) ? $id : 0;
+    }
+    return $cache;
+}
+
+/**
+ * Address of the round button for user $uid: "write to the support user" (an existing dialog is opened, otherwise the
+ * empty dialog with the first message field). The support user himself, or a site without the setting, gets the chat list.
+ */
+function msgr_support_url(int $uid): string
+{
+    $sid = msgr_support_uid();
+    return ($sid > 0 && $sid !== $uid) ? msgr_url('new', ['u' => $sid], true) : msgr_url('home', [], true);
+}
+
+/**
+ * Hook "messenger.new.add.done": a text message has just been stored (after the transaction is committed).
+ * Plugin files with "Hooks=messenger.new.add.done" are included here and see $msgrEvent:
+ * chat_id, from_id (author), msg_id, text, ts. A failing hook file never breaks the sending of the message.
+ */
+function msgr_hook_new_done(int $cid, int $from, array $item): void
+{
+    $msgrEvent = [
+        'chat_id' => $cid,
+        'from_id' => $from,
+        'msg_id'  => (int) ($item['id'] ?? 0),
+        'text'    => (string) ($item['text'] ?? ''),
+        'ts'      => (int) ($item['ts'] ?? 0),
+    ];
+    try {
+        require_once __DIR__ . '/messenger.notify.php';
+        msgr_notify_event();                       // e-mail to the administrator: done by the plugin itself, not through a hook file
+    } catch (Throwable $e) {
+        error_log('[messenger] notify: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    }
+    try {
+        /* === Hook === */
+        foreach (cot_getextplugins('messenger.new.add.done') as $pl) {
+            include $pl;
+        }
+        /* ===== */
+    } catch (Throwable $e) {
+        error_log('[messenger] hook messenger.new.add.done: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    }
 }
 
 /* ---------------------------------------------------------------- chats and members */
@@ -455,13 +511,17 @@ function msgr_send(int $uid, int $cid, string $text, int $replyId = 0): array
     if ($wait > 0) {
         return msgr_fail('err_flood', ['wait' => $wait]);
     }
-    return msgr_transaction(function () use ($uid, $cid, $text, $replyId) {
+    $res = msgr_transaction(function () use ($uid, $cid, $text, $replyId) {
         [$rid, $ruid, $quote] = msgr_reply_target($cid, $replyId);
         $row = msgr_insert_message($cid, $uid, 'text', $text, $rid, $ruid, $quote);
         msgr_fan_out($cid, $uid, $text);
         $names = msgr_names([$uid, $ruid]);
         return ['success' => true, 'chat_id' => $cid, 'message' => msgr_item($row, $names, $uid)];
     });
+    if (!empty($res['success'])) {
+        msgr_hook_new_done($cid, $uid, $res['message']);
+    }
+    return $res;
 }
 
 function msgr_fan_out(int $cid, int $from, string $text): void
@@ -492,7 +552,7 @@ function msgr_start(int $uid, int $to, string $text): array
     if ($wait > 0) {
         return msgr_fail('err_flood', ['wait' => $wait]);
     }
-    return msgr_transaction(function () use ($uid, $to, $text) {
+    $res = msgr_transaction(function () use ($uid, $to, $text) {
         $cid = msgr_find_dm($uid, $to);
         if ($cid === 0) {
             $cid = msgr_create_dm($uid, $to);
@@ -502,6 +562,10 @@ function msgr_start(int $uid, int $to, string $text): array
         $names = msgr_names([$uid]);
         return ['success' => true, 'chat_id' => $cid, 'message' => msgr_item($row, $names, $uid)];
     });
+    if (!empty($res['success'])) {
+        msgr_hook_new_done((int) $res['chat_id'], $uid, $res['message']);
+    }
+    return $res;
 }
 
 /* ---------------------------------------------------------------- reading */
@@ -1012,6 +1076,7 @@ function msgr_close_notif(int $uid, int $notifId): array
  */
 function msgr_sync(int $uid, bool $open = true): array
 {
+    msgr_presence_touch($uid);
     $rows = Cot::$db->query(
         'SELECT * FROM ' . msgr_t('notifs') . ' WHERE user_id = ? AND closed = 0 ORDER BY updated_ts DESC, notif_id DESC LIMIT 8',
         [$uid]
@@ -1067,6 +1132,37 @@ function msgr_js_lang(): array
     return $lang;
 }
 
+/* ---------------------------------------------------------------- presence of the administrator */
+
+const MSGR_ONLINE_WINDOW = 120;     // seconds: the administrator counts as "online" this long after his last page view or background check
+
+/**
+ * Remembers that the administrator (the user of the setting support_uid) has an open page: every page view and every background check of
+ * the messenger (every poll_seconds, a hidden tab at least once a minute) calls this through msgr_sync(). Writes at most once per 20 seconds.
+ */
+function msgr_presence_touch(int $uid): void
+{
+    try {
+        if ($uid <= 0 || $uid !== msgr_support_uid()) {
+            return;
+        }
+        $now = msgr_now();
+        $st  = Cot::$db->query('UPDATE ' . msgr_t('meta') . " SET meta_val = ? WHERE meta_key = 'seen_admin' AND meta_val <= ?", [$now, $now - 20]);
+        if ($st->rowCount() === 0) {
+            Cot::$db->query('INSERT IGNORE INTO ' . msgr_t('meta') . " (meta_key, meta_val) VALUES ('seen_admin', ?)", [$now]);
+        }
+    } catch (Throwable $e) {
+        error_log('[messenger] presence: ' . $e->getMessage());
+    }
+}
+
+/** Is the administrator on the site right now (a page of the messenger was open within the last MSGR_ONLINE_WINDOW seconds)? */
+function msgr_admin_online(): bool
+{
+    $seen = (int) Cot::$db->query('SELECT meta_val FROM ' . msgr_t('meta') . " WHERE meta_key = 'seen_admin'")->fetchColumn();
+    return $seen > 0 && $seen >= msgr_now() - MSGR_ONLINE_WINDOW;
+}
+
 /** Config for the JS client on every page. $extra: page specific keys. */
 function msgr_boot(int $uid, array $extra = []): array
 {
@@ -1083,6 +1179,8 @@ function msgr_boot(int $uid, array $extra = []): array
         'hasPwd'    => msgr_pwd_allowed() && msgr_has_password($uid),
         'ver'       => MSGR_VERSION,
         'sounds'    => (int) msgr_cfg('sounds', 1) === 1,
+        'isSupport' => msgr_support_uid() === $uid,            // the administrator gets his own incoming sound (sounds/02-incoming-admin.mp3)
+        'sfx'       => ['base' => rtrim((string) Cot::$cfg['plugins_dir'], '/') . '/messenger/sounds/'],
         'popups'    => (int) msgr_cfg('popups', 1) === 1,
         'smileys'   => msgr_smileys(),
         'colors'    => ['#e17076', '#faa774', '#a695e7', '#7bc862', '#6ec9cb', '#65aadd', '#ee7aae'],   // name colors in group chats
@@ -1091,6 +1189,7 @@ function msgr_boot(int $uid, array $extra = []): array
             'chat' => msgr_url('chat', ['id' => '__ID__'], true),
             'new'  => msgr_url('new', ['u' => '__ID__'], true),
             'user' => cot_url('users', ['m' => 'details', 'id' => '__ID__'], '', true),
+            'support' => msgr_support_url($uid),
         ],
         'sync'      => msgr_sync($uid, $gate === 'off'),
         'lang'      => msgr_js_lang(),
@@ -1132,7 +1231,7 @@ function msgr_widget_html(): string
     $app = (Cot::$sys['msgr_app']['page'] ?? '') === 'app';
     $t   = new XTemplate(cot_tplfile(['messenger', 'widget'], 'plug'));
     $t->assign(msgr_tpl_vars());
-    $t->assign(['MSGR_PWD_ALLOWED' => msgr_pwd_allowed()]);
+    $t->assign(['MSGR_PWD_ALLOWED' => msgr_pwd_allowed(), 'MSGR_SUPPORT_URL' => htmlspecialchars(msgr_support_url((int) Cot::$usr['id']), ENT_QUOTES)]);
     $t->parse('MAIN.BASE');
     if (!empty(Cot::$sys['msgr_profile']) && !$app) {
         $t->parse('MAIN.COMPOSE');

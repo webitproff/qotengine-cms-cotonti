@@ -30,7 +30,7 @@
 	</template>
 	<template id="msgr-t-more"><div class="msgr-more" data-r="root"></div></template>
 	<template id="msgr-t-fab">
-		<a class="msgr-fab" data-r="root" href="#" title="{L_HDR_LINK}"><span class="msgr-fab-ico"></span><span class="msgr-badge is-zero" data-msgr-badge="1">0</span></a>
+		<a class="msgr-fab" data-r="root" href="{MSGR_SUPPORT_URL}" title="{L_SUPPORT_TITLE}"><span class="msgr-fab-ico"></span><span class="msgr-badge is-zero" data-msgr-badge="1">0</span></a>
 	</template>
 </div>
 <!-- END: BASE -->

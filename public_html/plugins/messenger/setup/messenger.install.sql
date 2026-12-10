@@ -1,6 +1,6 @@
 -- File: messenger.install.sql
 -- Path: plugins/messenger/setup/messenger.install.sql
--- Schema of version 1.2.0 (fresh install). Upgrading from 1.0.0 / 1.1.0 is done by setup/messenger.update.1.2.0.php (msgr_migrate).
+-- Schema of version 1.3.0 (fresh install). Upgrading from 1.0.0 / 1.1.0 / 1.2.0 is done by setup/messenger.update.1.3.0.php (msgr_migrate).
 
 -- Chats: personal (dm) or group. dm_key = "minId_maxId" keeps one dialog per pair of users.
 CREATE TABLE IF NOT EXISTS `cot_msgr_chats` (
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS `cot_msgr_chats` (
   KEY `last_ts` (`last_ts`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Members. state: active (in chat) | invited (waiting for "join"). last_read_id drives unread counters and read ticks.
+-- Members. state: active (in chat) | invited (waiting for "join"). last_read_id drives unread counters and read ticks. mail_msg = newest message already announced by e-mail.
 CREATE TABLE IF NOT EXISTS `cot_msgr_members` (
   `chat_id` INT(11) NOT NULL,
   `user_id` INT(11) NOT NULL,
@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS `cot_msgr_members` (
   `muted` TINYINT(1) NOT NULL DEFAULT 0,
   `last_read_id` INT(11) NOT NULL DEFAULT 0,
   `typing_ts` INT(11) NOT NULL DEFAULT 0,
+  `mail_msg` INT(11) NOT NULL DEFAULT 0,
   `joined_ts` INT(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`chat_id`,`user_id`),
   KEY `user_state` (`user_id`,`state`)
@@ -77,4 +78,11 @@ CREATE TABLE IF NOT EXISTS `cot_msgr_users` (
   `pwd_fail_ts` INT(11) NOT NULL DEFAULT 0,
   `pwd_reset_ts` INT(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Service values of the plugin (time lock of the e-mail notification run).
+CREATE TABLE IF NOT EXISTS `cot_msgr_meta` (
+  `meta_key` VARCHAR(32) NOT NULL,
+  `meta_val` INT(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`meta_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

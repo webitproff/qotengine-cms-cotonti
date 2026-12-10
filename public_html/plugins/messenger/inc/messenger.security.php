@@ -7,7 +7,7 @@
  *  - the optional access password of a user: every user decides himself whether to have one; the password is stored
  *    as a password_hash only and checked on the server;
  *  - per-page-load unlock tokens kept in the PHP session;
- *  - idempotent database migration (1.0.0 and 1.1.0 -> 1.2.0).
+ *  - idempotent database migration (1.0.0 / 1.1.0 / 1.2.0 -> 1.3.0).
  */
 defined('COT_CODE') or die('Wrong URL.');
 
@@ -219,7 +219,7 @@ function msgr_pwd_admin_reset(int $uid): bool
     return true;
 }
 
-/* ---------------------------------------------------------------- schema migration (1.0.0 / 1.1.0 -> 1.2.0) */
+/* ---------------------------------------------------------------- schema migration (1.0.0 / 1.1.0 / 1.2.0 -> 1.3.0) */
 
 /** @return array<string,array<string,string>> table => column => definition (columns that must exist after the migration) */
 function msgr_schema_columns(): array
@@ -230,6 +230,9 @@ function msgr_schema_columns(): array
             'reply_uid' => "INT(11) NOT NULL DEFAULT 0 AFTER `reply_id`",
             'quote'     => "VARCHAR(120) NOT NULL DEFAULT '' AFTER `reply_uid`",
             'upd_ts'    => "INT(11) NOT NULL DEFAULT 0 AFTER `created_ts`",
+        ],
+        'members' => [
+            'mail_msg' => "INT(11) NOT NULL DEFAULT 0 AFTER `typing_ts`",
         ],
     ];
 }
@@ -258,7 +261,7 @@ function msgr_column_exists(string $table, string $col): bool
 function msgr_schema_missing(): array
 {
     $miss = [];
-    foreach (['chats', 'members', 'messages', 'notifs', 'users'] as $t) {
+    foreach (['chats', 'members', 'messages', 'notifs', 'users', 'meta'] as $t) {
         if (!msgr_table_exists($t)) {
             $miss[] = 'table ' . $t;
         }
@@ -287,7 +290,7 @@ function msgr_schema_missing(): array
 }
 
 /**
- * Brings a 1.0.0 or 1.1.0 database to 1.2.0. Safe to run any number of times. Returns the list of performed steps.
+ * Brings a 1.0.0, 1.1.0 or 1.2.0 database to 1.3.0. Safe to run any number of times. Returns the list of performed steps.
  * Encrypted chats of version 1.1.0 cannot be read without the browser keys of their members, so they are deleted
  * together with their messages (the log tells how many).
  */
@@ -303,6 +306,13 @@ function msgr_migrate(): array
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
         $log[] = 'created table users';
     }
+    if (!msgr_table_exists('meta')) {
+        $db->query('CREATE TABLE IF NOT EXISTS `' . msgr_t('meta') . '` (
+          `meta_key` VARCHAR(32) NOT NULL, `meta_val` INT(11) NOT NULL DEFAULT 0, PRIMARY KEY (`meta_key`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $log[] = 'created table meta';
+    }
+    $mailNew = msgr_table_exists('members') && !msgr_column_exists('members', 'mail_msg');
     foreach (msgr_schema_columns() as $t => $cols) {
         foreach ($cols as $c => $def) {
             if (!msgr_column_exists($t, $c)) {
@@ -310,6 +320,11 @@ function msgr_migrate(): array
                 $log[] = "added $t.$c";
             }
         }
+    }
+    if ($mailNew) {
+        // e-mail notifications are new in 1.3.0: everything that exists now counts as announced (no mail storm after the update)
+        $db->query('UPDATE `' . msgr_t('members') . '` SET mail_msg = (SELECT last_msg_id FROM `' . msgr_t('chats') . '` WHERE `' . msgr_t('chats') . '`.chat_id = `' . msgr_t('members') . '`.chat_id)');
+        $log[] = 'marked existing messages as announced';
     }
     if (msgr_column_exists('chats', 'enc')) {
         $ids = array_map('intval', $db->query('SELECT chat_id FROM ' . msgr_t('chats') . ' WHERE enc = 1')->fetchAll(PDO::FETCH_COLUMN));
