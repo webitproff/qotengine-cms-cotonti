@@ -6,36 +6,29 @@ Hooks=footer.first
 ==================== */
 
 /**
- * Выбор пользовательского footer-шаблона для категории Page или отдельной
- * страницы. При найденном шаблоне сбрасывает ext, чтобы Cotonti выбрала
- * footer по Cot::$env['location'], а не footer.page.tpl.
- */
-/**
+ * Page Category Location Templates for CMF Cotonti Siena v.0.9.26+, PHP v.8.5+
+ *
  * Filename: pagecatlocationtpl.footer.first.php
- * We connect, "hang" our code on the hook ('footer.first') header.php. 
+ * Purpose:  Хук footer.first: выбирает footer.page.{cat}[.pagehasid].tpl для модуля Page
+ *           и возвращает исходный location, если своего подвала нет.
+ * Path:     plugins/pagecatlocationtpl/pagecatlocationtpl.footer.first.php
  *
- * pagecatlocationtpl plugin for Cotonti v1.+ (https://github.com/Cotonti/Cotonti), PHP 8.5+, MySQL 8.4
- * 
+ * Date: Nov 25, 2026
  *
- * Date: Nov 25Th, 2026
  * @package pagecatlocationtpl
- * @version 1.0.0
+ * @version 1.0.1
  * @author webitproff
- * @copyright Copyright (c) webitproff 2026 | https://github.com/webitproff/pagecatlocationtpl-cotonti
+ * @copyright Copyright (c) webitproff 2026 | https://github.com/webitproff
  * @license BSD
  */
- 
+
 defined('COT_CODE') or die('Wrong URL.');
 
-if ((Cot::$env['ext'] ?? '') !== 'page') {
+// Работаем только в модуле Page
+if ((string)(Cot::$env['ext'] ?? '') !== 'page') {
     return;
 }
 
 require_once cot_incfile('pagecatlocationtpl', 'plug');
 
-$location = pagecatlocationtpl_get_location('footer');
-
-if ($location !== null) {
-    Cot::$env['location'] = $location;
-    Cot::$env['ext'] = '';
-}
+pagecatlocationtpl_apply('footer');
