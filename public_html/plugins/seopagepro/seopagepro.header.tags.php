@@ -11,7 +11,7 @@ Hooks=header.tags
  * Notes: Page module. Формирует только заголовок и описание.
  * Filename: seopagepro.header.tags.php
  * @package SeoPagePro
- * @version 3.2.0
+ * @version 3.3.0
  * @copyright (c) webitproff 2026 https://github.com/webitproff or https://abuyfile.com/users/webitproff
  * @license BSD
  */

@@ -1,8 +1,29 @@
-# Seo Page Pro 3.2.0 (Dec 5th, 2026)
+# Seo Page Pro 3.3.0 (Dec 8th, 2026)
 
 SEO для модуля **page** в Cotonti: `<title>` и meta description, Open Graph, Twitter Card,
 JSON-LD (BreadcrumbList + BlogPosting), время чтения, связанные публикации.
 Требования: PHP 8.5+, MySQL 8.4+, Cotonti 1.0+. Рекомендуются плагины `i18n` и `pageimages`.
+
+## Новое в 3.3.0: список страниц категории (хук `page.list.main`)
+
+Файл `seopagepro.page.list.main.php` работает в `page.list.php` до `header.php` и для публичной категории выводит:
+`description` (чистый текст до 160 символов, записывается обратно в `Cot::$out['desc']`), Open Graph (`og:type=website`,
+`og:url` = канонический адрес с номером страницы пагинации, `og:image` и др.), Twitter Card, JSON-LD
+**BreadcrumbList** (Главная -> родительские категории -> категория) и **CollectionPage**.
+Служебные списки `all`, `system`, `unvalidated`, `saved_drafts` пропускаются.
+
+**Картинка категории** - цепочка, первая найденная побеждает:
+1. файл `inc/seopagepro.categories.php`: `'код_категории' => 'путь/к/картинке.webp'` (локальный файл должен существовать;
+   ширина, высота и тип берутся из самого файла); не затирайте его при обновлении плагина;
+2. `cover` самой свежей страницы категории из pageimages (просматриваются 5 последних; настройка `catimage_latest`, по умолчанию вкл.);
+3. настройка `catimage` - общая картинка для категорий;
+4. настройка `nonimage`.
+
+Строки списка к моменту хука ещё не выбраны ядром, поэтому для п.2 делается один небольшой запрос (5 id) + одна выборка картинок pageimages.
+Подкатегории в п.2 не учитываются: у категории без собственных страниц будет п.3/п.4 (или задайте картинку в п.1).
+Формат результата `cot_structure_buildpath()` в присланном коде не показан, поэтому хук проверяет форму записей
+(`'url' => 'название'` или `[url, название]`); при другой форме крошки сведутся к «Главная -> категория».
+Не сделано: `ItemList` со статьями (строки списка выбираются позже хука).
 
 ## Что исправлено в 3.2.0
 
@@ -37,6 +58,8 @@ JSON-LD (BreadcrumbList + BlogPosting), время чтения, связанн�
 | `nonimage` | `plugins/seopagepro/img/image.webp` | запасная картинка |
 | `maxrelated` | 3 | связанные публикации, 0 = выкл |
 | `image_type` | `cover` | код типа pageimages (новое) |
+| `catimage_latest` | 1 | картинка категории из последней страницы (новое в 3.3.0) |
+| `catimage` | пусто | общая картинка для списков категорий (новое в 3.3.0) |
 | `ldjson_desc_max` | 2500 | длина description в JSON-LD (новое); как и раньше - текст статьи |
 | `seopagepro_type_og` | article | og:type: article или product |
 | `seopagepro_type_ldjson` | BlogPosting | BlogPosting, Article, NewsArticle, TechArticle. Прежние `article` -> Article, `product` -> BlogPosting (типы schema.org регистрозависимы, Product для статьи неверен) |
@@ -67,8 +90,10 @@ JSON-LD: текст статьи (если пуст - описание), до `l
 seopagepro.setup.php            настройки, версия
 seopagepro.header.tags.php      HEADER_TITLE, HEADER_META_DESCRIPTION
 seopagepro.page.tags.php        PAGE_URL, PAGE_AUTHOR, PAGE_READ_TIME, RELATED_*
-seopagepro.page.main.php        OG, Twitter, JSON-LD
+seopagepro.page.main.php        OG, Twitter, JSON-LD страницы
+seopagepro.page.list.main.php   то же для списка страниц категории
 inc/seopagepro.functions.php    все функции
+inc/seopagepro.categories.php   свои картинки категорий (редактируется вручную)
 lang/seopagepro.{ru,en,ua}.lang.php
 ```
 
@@ -79,5 +104,5 @@ lang/seopagepro.{ru,en,ua}.lang.php
 
 ## Не проверено
 
-Тесты шли на заглушках Cotonti (SQLite, ваши данные страницы 2, ru/ua) и реальном коде pageimages; на живом Cotonti плагин не запускался.
+Список категорий проверен на заглушке с переменными из присланного page.list.php. Тесты шли на заглушках Cotonti (SQLite, ваши данные страницы 2, ru/ua) и реальном коде pageimages; на живом Cotonti плагин не запускался.
 Дерево вложенных категорий в хлебных крошках не строится (как и раньше - одна категория).

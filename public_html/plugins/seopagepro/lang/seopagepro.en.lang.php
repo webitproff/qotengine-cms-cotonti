@@ -3,9 +3,9 @@
  * English Language File for SeoPagePro plugin for CMF Cotonti v.1.0+, PHP v.8.5+, MySQL v.8.4
  * Filename: seopagepro.en.lang.php
  * Purpose: English localization. Defines strings.
- * Date: Dec 5th, 2026
+ * Date: Dec 8th, 2026
  * @package SeoPagePro
- * @version 3.2.0
+ * @version 3.3.0
  * @copyright (c) webitproff 2026 https://github.com/webitproff
  * @license BSD
  */
@@ -35,6 +35,12 @@ $L['cfg_image_type_hint'] = 'type code (cover by default). Used for og:image, tw
 
 $L['cfg_ldjson_desc_max'] = 'Description length in JSON-LD';
 $L['cfg_ldjson_desc_max_hint'] = 'characters; the text is cut at a word boundary';
+
+$L['cfg_catimage_latest'] = 'Categories: image of the newest page';
+$L['cfg_catimage_latest_hint'] = 'on - og:image of a category list is the cover of the newest page of the category (after inc/seopagepro.categories.php)';
+
+$L['cfg_catimage'] = 'Default image for category lists';
+$L['cfg_catimage_hint'] = 'path without domain; empty = default image';
 
 /**
  * Plugin Info

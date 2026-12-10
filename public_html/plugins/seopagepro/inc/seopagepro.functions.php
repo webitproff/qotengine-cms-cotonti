@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Notes: Page module. Все функции вызываются из хуков плагина (header.tags, page.tags, page.main).
  * Filename: seopagepro.functions.php
  * @package SeoPagePro
- * @version 3.2.0
+ * @version 3.3.0
  * @copyright (c) webitproff 2026 https://github.com/webitproff or https://abuyfile.com/users/webitproff
  * @license BSD
  *
@@ -370,34 +370,31 @@ function seopagepro_images_prefetch(array $ids): void
 }
 
 /**
- * Главная картинка страницы.
+ * Собственная картинка страницы из pageimages (тип из настройки image_type, по умолчанию 'cover'),
+ * например attach_pages/2/2-6ab97692104aad92.webp. null - у страницы такой картинки нет.
  *
- * Порядок: 1) картинка страницы из pageimages типа image_type (по умолчанию 'cover',
- * файл вида attach_pages/2/2-6ab97692104aad92.webp); 2) картинка по умолчанию из настройки nonimage.
- *
- * @return array{url: string, w: int, h: int, alt: string, mime: string, own: bool}
- *         url - абсолютный URL; w/h - размеры (0, если не известны); own - true, если это картинка страницы
+ * @return array{url: string, w: int, h: int, alt: string, mime: string, own: bool}|null
  */
-function seopagepro_page_image(int $pageId): array
+function seopagepro_page_own_image(int $pageId): ?array
 {
     static $cache = [];
-    if (isset($cache[$pageId])) {
+    if (array_key_exists($pageId, $cache)) {
         return $cache[$pageId];
     }
-    $res = ['url' => '', 'w' => 0, 'h' => 0, 'alt' => '', 'mime' => '', 'own' => false];
-
+    $res = null;
     if ($pageId > 0 && seopagepro_pageimages_ready()) {
         try {
             $row = cot_pageimages_active($pageId)[seopagepro_image_type()] ?? null;
             if (is_array($row)) {
                 $img = cot_pageimages_public($row);
                 if ($img['url'] !== '') {
+                    $url = seopagepro_abs_url((string) $img['url']);
                     $res = [
-                        'url' => seopagepro_abs_url((string) $img['url']),
+                        'url' => $url,
                         'w' => (int) $img['w'],
                         'h' => (int) $img['h'],
                         'alt' => seopagepro_text((string) $img['alt']),
-                        'mime' => '',
+                        'mime' => seopagepro_mime($url),
                         'own' => true,
                     ];
                 }
@@ -406,15 +403,46 @@ function seopagepro_page_image(int $pageId): array
             // нет картинки - пойдём на запасной вариант
         }
     }
-    if ($res['url'] === '') {
-        $fallback = seopagepro_clean_path(seopagepro_cfg('nonimage'), 'plugins/seopagepro/img/image.webp');
-        $res['url'] = seopagepro_abs_url($fallback);
-    }
-    $ext = strtolower(pathinfo((string) parse_url($res['url'], PHP_URL_PATH), PATHINFO_EXTENSION));
-    $res['mime'] = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png',
-        'gif' => 'image/gif', 'avif' => 'image/avif'][$ext] ?? '';
 
     return $cache[$pageId] = $res;
+}
+
+/**
+ * MIME-тип картинки по расширению в URL ('' если расширение неизвестно).
+ */
+function seopagepro_mime(string $url): string
+{
+    $ext = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
+
+    return ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png',
+        'gif' => 'image/gif', 'avif' => 'image/avif'][$ext] ?? '';
+}
+
+/**
+ * Картинка из настройки (путь без домена или http(s) URL) в виде массива картинки; размеры 0.
+ *
+ * @return array{url: string, w: int, h: int, alt: string, mime: string, own: bool}
+ */
+function seopagepro_setting_image(string $value, string $default): array
+{
+    $url = seopagepro_abs_url(seopagepro_clean_path($value, $default));
+
+    return ['url' => $url, 'w' => 0, 'h' => 0, 'alt' => '', 'mime' => seopagepro_mime($url), 'own' => false];
+}
+
+/**
+ * Главная картинка страницы.
+ *
+ * Порядок: 1) картинка страницы из pageimages типа image_type (по умолчанию 'cover');
+ * 2) картинка по умолчанию из настройки nonimage.
+ *
+ * @return array{url: string, w: int, h: int, alt: string, mime: string, own: bool}
+ *         url - абсолютный URL; w/h - размеры (0, если не известны); own - true, если это картинка страницы
+ */
+function seopagepro_page_image(int $pageId): array
+{
+    return seopagepro_page_own_image($pageId)
+        ?? seopagepro_setting_image(seopagepro_cfg('nonimage'), 'plugins/seopagepro/img/image.webp');
 }
 
 /**
@@ -652,6 +680,198 @@ function seopagepro_ld_type(): string
     $allowed = ['blogposting' => 'BlogPosting', 'article' => 'Article', 'newsarticle' => 'NewsArticle', 'techarticle' => 'TechArticle'];
 
     return $allowed[strtolower(seopagepro_cfg('seopagepro_type_ldjson', 'BlogPosting'))] ?? 'BlogPosting';
+}
+
+/* ============================================================================
+ * Категории (список страниц, хук page.list.main)
+ * ========================================================================== */
+
+/**
+ * Файл соответствий «код категории -> картинка» (inc/seopagepro.categories.php, редактируется вручную).
+ * Формат файла: return ['prom' => 'datas/cats/prom.webp', ...]; значения проверяются как пути из настроек.
+ *
+ * @return array<string, string>
+ */
+function seopagepro_categories_map(): array
+{
+    static $map = null;
+    if ($map === null) {
+        $map = [];
+        $file = __DIR__ . '/seopagepro.categories.php';
+        if (is_file($file)) {
+            $data = (static function (string $f) {
+                return include $f;
+            })($file);
+            foreach (is_array($data) ? $data : [] as $code => $path) {
+                if (is_string($code) && is_string($path)) {
+                    $map[$code] = $path;
+                }
+            }
+        }
+    }
+
+    return $map;
+}
+
+/**
+ * Картинка категории из файла соответствий. Локальный файл обязан существовать (иначе og:image был бы битым),
+ * его размеры и тип берутся из самого файла через getimagesize().
+ *
+ * @return array{url: string, w: int, h: int, alt: string, mime: string, own: bool}|null
+ */
+function seopagepro_category_map_image(string $code): ?array
+{
+    $path = seopagepro_categories_map()[$code] ?? '';
+    $path = $path !== '' ? seopagepro_clean_path($path, '') : '';
+    if ($path === '') {
+        return null;
+    }
+    $img = seopagepro_setting_image($path, '');
+    if (!preg_match('~^https?://~i', $path)) {
+        $root = (string) (Cot::$sys['baseDir'] ?? '');
+        $file = $root !== '' ? rtrim($root, '/\\') . '/' . $path : '';
+        if ($file === '' || !is_file($file)) {
+            return null;
+        }
+        $size = @getimagesize($file);
+        if (is_array($size)) {
+            $img['w'] = (int) $size[0];
+            $img['h'] = (int) $size[1];
+            $img['mime'] = is_string($size['mime'] ?? null) ? $size['mime'] : $img['mime'];
+        }
+    }
+
+    return $img;
+}
+
+/**
+ * Cover самой свежей опубликованной страницы категории (из pageimages). Просматриваются 5 последних страниц:
+ * если у самой новой нет картинки, берётся следующая. Подкатегории не учитываются.
+ *
+ * @return array{url: string, w: int, h: int, alt: string, mime: string, own: bool}|null
+ */
+function seopagepro_category_latest_image(string $code): ?array
+{
+    global $db_pages;
+
+    if ($code === '' || !seopagepro_pageimages_ready()) {
+        return null;
+    }
+    try {
+        $now = (int) (Cot::$sys['now'] ?? time());
+        $ids = Cot::$db->query(
+            "SELECT page_id FROM $db_pages
+             WHERE page_cat = ? AND page_state = 0 AND page_begin <= ? AND (page_expire = 0 OR page_expire > ?)
+             ORDER BY page_date DESC LIMIT 5",
+            [$code, $now, $now]
+        )->fetchAll(PDO::FETCH_COLUMN);
+    } catch (Throwable $e) {
+        return null;
+    }
+    $ids = array_map('intval', $ids);
+    seopagepro_images_prefetch($ids);
+    foreach ($ids as $id) {
+        $img = seopagepro_page_own_image($id);
+        if ($img !== null) {
+            return $img;
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Картинка категории. Порядок:
+ *  1) файл соответствий inc/seopagepro.categories.php (своя картинка для категории);
+ *  2) cover самой свежей страницы категории (если включена настройка catimage_latest);
+ *  3) общая картинка для категорий (настройка catimage);
+ *  4) картинка по умолчанию (настройка nonimage).
+ *
+ * @return array{url: string, w: int, h: int, alt: string, mime: string, own: bool}
+ */
+function seopagepro_category_image(string $code): array
+{
+    $img = seopagepro_category_map_image($code);
+    if ($img === null && seopagepro_cfg('catimage_latest', '1') === '1') {
+        $img = seopagepro_category_latest_image($code);
+    }
+    if ($img === null && seopagepro_cfg('catimage') !== '') {
+        $img = seopagepro_setting_image(seopagepro_cfg('catimage'), 'plugins/seopagepro/img/image.webp');
+    }
+
+    return $img ?? seopagepro_setting_image(seopagepro_cfg('nonimage'), 'plugins/seopagepro/img/image.webp');
+}
+
+/**
+ * Хлебные крошки категории (без «Главная») из результата cot_structure_buildpath('page', $code).
+ * Формат результата в присланном коде не показан, поэтому проверяется форма записей: допускаются
+ * 'url' => 'название' и [url, название]; всё остальное пропускается. Последняя крошка - всегда сама категория.
+ *
+ * @param mixed $path
+ * @return array<int, array{name: string, url: string}>
+ */
+function seopagepro_category_crumbs($path, string $code, string $title): array
+{
+    $crumbs = [];
+    if (is_array($path)) {
+        foreach ($path as $key => $value) {
+            $url = '';
+            $name = '';
+            if (is_string($key) && is_string($value)) {
+                [$url, $name] = [$key, $value];
+            } elseif (is_array($value) && isset($value[0], $value[1]) && is_string($value[0]) && is_string($value[1])) {
+                [$url, $name] = [$value[0], $value[1]];
+            }
+            $name = seopagepro_text($name);
+            if ($url !== '' && $name !== '') {
+                $crumbs[] = ['name' => $name, 'url' => seopagepro_abs_url(html_entity_decode($url, ENT_QUOTES, 'UTF-8'))];
+            }
+        }
+        array_pop($crumbs); // последняя запись пути - сама категория, добавим её ниже в чистом виде
+    }
+    $crumbs[] = ['name' => $title, 'url' => seopagepro_category_abs_url($code)];
+
+    return $crumbs;
+}
+
+/**
+ * Все SEO-данные списка страниц категории.
+ *
+ * @param array<string, mixed> $cat  запись структуры ($cat из page.list.php)
+ * @param mixed $path                результат cot_structure_buildpath('page', $code)
+ * @return array<string, mixed>
+ */
+function seopagepro_category_data(string $code, array $cat, $path = null): array
+{
+    $locale = seopagepro_locale_code();
+    $title = seopagepro_category_title($code, $locale);
+    if ($title === '' || $title === $code) {
+        $title = seopagepro_text((string) ($cat['title'] ?? '')) ?: $code;
+    }
+    // Cot::$out['desc'] уже собран page.list.php (описание категории или metadesc из настроек категории)
+    $description = seopagepro_text((string) (Cot::$out['desc'] ?? ''));
+    if ($description === '') {
+        $description = seopagepro_text((string) ($cat['desc'] ?? ''));
+    }
+    if ($description === '') {
+        $description = $title;
+    }
+    $canonical = (string) (Cot::$out['canonical_uri'] ?? '');
+    $url = $canonical !== ''
+        ? seopagepro_abs_url(html_entity_decode($canonical, ENT_QUOTES, 'UTF-8'))
+        : seopagepro_category_abs_url($code);
+    $loc = seopagepro_locale($locale);
+
+    return [
+        'code' => $code,
+        'title' => $title,
+        'description' => seopagepro_truncate($description, 160),
+        'url' => $url,
+        'locale_og' => $loc['og'],
+        'locale_lang' => $loc['lang'],
+        'crumbs' => seopagepro_category_crumbs($path, $code, $title),
+        'image' => seopagepro_category_image($code),
+    ];
 }
 
 /* ============================================================================

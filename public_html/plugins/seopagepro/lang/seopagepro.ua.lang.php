@@ -3,9 +3,9 @@
  * Ukrainian Language File for SeoPagePro plugin for CMF Cotonti v.1.0+, PHP v.8.5+, MySQL v.8.4
  * Filename: seopagepro.ua.lang.php
  * Purpose: Ukrainian localization. Defines strings.
- * Date: Dec 5th, 2026
+ * Date: Dec 8th, 2026
  * @package SeoPagePro
- * @version 3.2.0
+ * @version 3.3.0
  * @copyright (c) webitproff 2026 https://github.com/webitproff
  * @license BSD
  */
@@ -35,6 +35,12 @@ $L['cfg_image_type_hint'] = 'код типу (за замовчуванням co
 
 $L['cfg_ldjson_desc_max'] = 'Довжина description у JSON-LD';
 $L['cfg_ldjson_desc_max_hint'] = 'символів; опис обрізається по межі слова';
+
+$L['cfg_catimage_latest'] = 'Категорії: зображення з останньої сторінки';
+$L['cfg_catimage_latest_hint'] = 'увімкнено - og:image списку категорії береться з cover найсвіжішої сторінки категорії (після файла inc/seopagepro.categories.php)';
+
+$L['cfg_catimage'] = 'Зображення для списків категорій';
+$L['cfg_catimage_hint'] = 'шлях без домену; порожньо = зображення за замовчуванням';
 
 /**
  * Plugin Info
