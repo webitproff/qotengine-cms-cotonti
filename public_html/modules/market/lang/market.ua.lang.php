@@ -294,7 +294,16 @@ $L['market_goto_add_new_item_title_hint'] = 'Пояснення про Дода�
 
 $L['market_goto_edit_item_title'] = 'Редагувати товар';
 $L['market_goto_edit_item_title_hint'] = 'Пояснення про Редагувати товар (заготовка)';
-
+// Заголовки вкладок формы редактирования товара Market
+$L['market_marketForm_tab_main_required_title'] = 'Главное и обязательное';
+$L['market_marketForm_tab_meta_seo_title']      = 'Meta & SEO';
+$L['market_marketForm_tab_price_title']         = 'Цена';
+$L['market_marketForm_tab_pictures_title']      = 'Изображения и файлы';
+$L['market_marketForm_tab_filter_title']        = 'Фильтр';
+$L['market_marketForm_tab_extra_title']         = 'Экстраполя';
+$L['market_marketForm_tab_dates_title']         = 'Даты и автор';
+$L['market_marketForm_tab_featured_title']      = 'Рекомендуемые';
+$L['market_marketForm_tab_other_title']         = 'Другое';
 
 // ========================
 // ПОМИЛКИ, ПІДТВЕРДЖЕННЯ ТА ПОВІДОМЛЕННЯ
@@ -317,6 +326,7 @@ $L['market_validation'] = 'Очікують затвердження';
 $L['market_validation_desc'] = 'Ваші товари, які ще не затверджені адміністратором';
 $L['market_savedasdraft'] = 'Товар збережено в чернетках';
 $L['market_formhint'] = 'Після заповнення форми товар буде поміщено до черги на затвердження і буде приховано до затвердження адміністратором.';
+$L['market_form_delete_only_by_admin'] = 'Некоторые товары могут быть основанием для уже созданных сущностей, например заказ, покупка, задание исполнителю. Поэтому для удаления товара безвозвратно нужно написать администратору или в поддержку.';
 $L['market_action_forbidden_owner_admin'] = 'You are not allowed to perform this action on an administrator\'s item';
 
 

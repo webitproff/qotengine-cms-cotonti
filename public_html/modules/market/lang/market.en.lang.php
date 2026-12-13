@@ -303,7 +303,16 @@ $L['market_goto_add_new_item_title_hint'] = 'Page with the new product creation 
 
 $L['market_goto_edit_item_title'] = 'Edit product';
 $L['market_goto_edit_item_title_hint'] = 'Explanation about Edit product (placeholder)';
-
+// Заголовки вкладок формы редактирования товара Market
+$L['market_marketForm_tab_main_required_title'] = 'Главное и обязательное';
+$L['market_marketForm_tab_meta_seo_title']      = 'Meta & SEO';
+$L['market_marketForm_tab_price_title']         = 'Цена';
+$L['market_marketForm_tab_pictures_title']      = 'Изображения и файлы';
+$L['market_marketForm_tab_filter_title']        = 'Фильтр';
+$L['market_marketForm_tab_extra_title']         = 'Экстраполя';
+$L['market_marketForm_tab_dates_title']         = 'Даты и автор';
+$L['market_marketForm_tab_featured_title']      = 'Рекомендуемые';
+$L['market_marketForm_tab_other_title']         = 'Другое';
 
 // ========================
 // ОШИБКИ, ПОДТВЕРЖДЕНИЯ И УВЕДОМЛЕНИЯ
@@ -326,7 +335,7 @@ $L['market_validation'] = 'Awaiting approval';
 $L['market_validation_desc'] = 'Your products that have not yet been approved by the administrator';
 $L['market_savedasdraft'] = 'Product saved as draft';
 $L['market_formhint'] = 'After filling out the form the product will be placed in the approval queue and will be hidden until approved by the administrator.';
-
+$L['market_form_delete_only_by_admin'] = 'Некоторые товары могут быть основанием для уже созданных сущностей, например заказ, покупка, задание исполнителю. Поэтому для удаления товара безвозвратно нужно написать администратору или в поддержку.';
 // Текст ошибки: попытка изменить/удалить товар администратора не-админом
 $L['market_action_forbidden_owner_admin'] = 'You are not allowed to perform this action on an administrator\'s product';
 

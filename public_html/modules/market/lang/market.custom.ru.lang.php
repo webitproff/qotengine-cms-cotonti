@@ -42,8 +42,8 @@ $L['market_headline_showcase_without_categories'] = 'Витрина';
 $useCfgMarketFromLang = true; // использовать значения конфигурации из файла локализации // Use configuration values from the localization file
 
 if ($useCfgMarketFromLang === true) {
-    $cfg['market']['marketlist_default_title'] = 'Витрина Market PRO';
-    $cfg['market']['marketlist_default_desc'] = '<span class="badge text-bg-primary">CMS</span>, <span class="badge text-bg-success">Скрипт</span> и <span class="badge text-bg-info">Движок</span> - веб сайта онлайн-витрины, интернет магазина инфопродуктов и цифровых товаров. Разные цены в разных валютах на товар. Онлайн-оплата в криптовалюте за товары и услуги.';
+    $cfg['market']['marketlist_default_title'] = 'Мебель и комплектующие — каталог товаров на MebelMix';
+    $cfg['market']['marketlist_default_desc'] = 'Каталог мебели, мебельных деталей, фасадов, фурнитуры, материалов и оборудования. Товары от производителей, поставщиков, мебельных компаний и частных мастеров на MebelMix.pro.';
 }
 $L['market_marketprofilter_to_filter'] = 'Фильтровать'; 
 

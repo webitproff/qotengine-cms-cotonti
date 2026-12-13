@@ -185,6 +185,10 @@ Cot::$out['subtitle'] = empty($item['fieldmrkt_metatitle']) ? $item['fieldmrkt_t
 Cot::$out['desc'] = empty($item['fieldmrkt_metadesc']) ? strip_tags($item['fieldmrkt_desc']) : strip_tags($item['fieldmrkt_metadesc']);
 Cot::$out['keywords'] = !empty($item['fieldmrkt_keywords']) ? strip_tags($item['fieldmrkt_keywords']) : '';
 
+// убираем на странице товара в <title>...</title> вставку заголовка самого сайта
+Cot::$cfg['title_header'] = '{SUBTITLE}';
+Cot::$cfg['title_header_index'] = '{SUBTITLE}';
+
 // Building the canonical URL
 $itemurl_params = array('c' => $item['fieldmrkt_cat']);
 empty($al) ? $itemurl_params['id'] = $id : $itemurl_params['al'] = $al;

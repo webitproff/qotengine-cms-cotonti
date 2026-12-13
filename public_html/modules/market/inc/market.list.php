@@ -613,7 +613,7 @@ $catTitle = htmlspecialchars(strip_tags($cat['title']));
 Cot::$out['desc'] = htmlspecialchars(strip_tags($cat['desc']));
 
 // --- Установка подзаголовка (subtitle) ---
-Cot::$cfg['maintitle'] = ''; // очищаем, чтобы header.php не добавлял свой префикс
+// Cot::$cfg['maintitle'] = ''; // очищаем, чтобы header.php не добавлял свой префикс
 if (!empty($c) && !empty(Cot::$cfg['market']['cat_' . $c]['marketmetatitle'])) {
     Cot::$out['subtitle'] = Cot::$cfg['market']['cat_' . $c]['marketmetatitle'];
 } else {
