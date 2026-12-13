@@ -197,7 +197,7 @@ if ($tab === 'recent') {
     $mimWhere = $mimFilterItem > 0 ? ' WHERE a.mim_itemid = ' . $mimFilterItem : '';
     $mimRecent = Cot::$db->query(
         'SELECT a.mim_id, a.mim_itemid, a.mim_type, a.mim_file, a.mim_width, a.mim_height, a.mim_active, m.fieldmrkt_id, m.fieldmrkt_title, m.fieldmrkt_cat, m.fieldmrkt_alias FROM '
-        . Cot::$db->marketimages . ' a LEFT JOIN ' . Cot::$db->market . ' m ON m.fieldmrkt_id = a.mim_itemid'
+        . Cot::$db->marketimages . ' a LEFT JOIN ' . cot_marketimages_market_table() . ' m ON m.fieldmrkt_id = a.mim_itemid'
         . $mimWhere . ' ORDER BY a.mim_id DESC LIMIT 40'
     )->fetchAll();
     foreach ($mimRecent as $mimRow) {
@@ -239,7 +239,7 @@ if ($tab === 'import') {
     }
     $mimTt->assign([
             'IMP_CONFIG' => htmlspecialchars((string) json_encode([
-            'endpoint' => cot_url('index', ['r' => 'marketimages'], '', true),
+            'endpoint' => cot_marketimages_endpoint(),
             'token' => (string) Cot::$sys['xk'],
             'total' => (int) $mimScan['images'],
             'i18n' => $mimImpI18n,
