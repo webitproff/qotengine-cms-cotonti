@@ -6,7 +6,7 @@ Name=Alias Market PRO
 Category=seo
 Description=Generates market product alias from title with configurable length and duplicate resolution
 Version=3.0.0
-Date=Nov 18Th, 2026
+Date=2026-12-13
 Author=webitproff
 Copyright=(c) webitproff 2026
 Notes=DO NOT INSTALL with autoalias2lance
@@ -41,7 +41,7 @@ defined('COT_CODE') or die('Wrong URL');
  * Support:          https://abuyfile.com/forums/cotonti/custom/plugs/
  * Source:           https://github.com/webitproff/aliasmarketpro-cotonti
  * 
- * Date: 2026-11-18
+ * Date: 2026-12-13
  * @package aliasmarketpro
  * @version 3.0.0
  * @author webitproff
