@@ -7,9 +7,9 @@
 
 /**
  * Filename: usercategories.users.tags.php
- * User Categories plugin for Cotonti 0.9.26, PHP 8.4+
+ * User Categories plugin for Cotonti v.1+, PHP 8.5+
  * Version: 3.6.27
- * Date: Jan 30th, 2026
+ * Date: 2026-12-13
  * Adaptation: webitproff, 2026 | https://github.com/webitproff 
  * @package usercategories
  * @author CMSWorks Team
@@ -22,8 +22,6 @@ defined('COT_CODE') or die('Wrong URL.');
 require_once cot_incfile('usercategories', 'plug');
 
 
-// $cat = cot_import('cat', 'G', 'TXT');
-// $categories = array_keys(cot::$structure['usercategories']);
 
 $t->assign(array(
 	'USERCATEGORIES_SEARCH_CAT' => cot_usercategories_selectcat2($cat, 'cat'),
@@ -31,7 +29,7 @@ $t->assign(array(
     'USERS_CHOSEN_CATEGORY' => cot_usercategories_chosen($cat),
 ));
 
-if(!empty($cat) && is_array($structure['usercategories'][$cat]))
+if (!empty($cat) && !empty($structure['usercategories'][$cat]) && is_array($structure['usercategories'][$cat]))
 {
 	foreach ($structure['usercategories'][$cat] as $field => $val)
 	{
