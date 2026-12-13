@@ -10,7 +10,7 @@
 	* Support:          https://abuyfile.com/forums/cotonti/custom/plugs/
 	* Source:           https://github.com/webitproff/aliasmarketpro-cotonti
 	* 
-	* Date: Aug 6Th, 2026
+	* Date: Dec 13Th, 2026
 	*
 	* @package Alias Market PRO
 	* @version 2.5.1
@@ -146,11 +146,33 @@
                 <tbody>
 					<!-- BEGIN: MANAGE_ROW -->
 					<tr>
-						<td class="align-middle">{MANAGE_ID}<input type="hidden" name="ids[]" value="{MANAGE_ID}"></td>
-						<td><input type="text" name="title[{MANAGE_ID}]" value="{MANAGE_TITLE}" class="form-control"></td>
-						<td><input type="text" name="metatitle[{MANAGE_ID}]" value="{MANAGE_METATITLE}" class="form-control"></td>
-						<td><input type="text" name="metadesc[{MANAGE_ID}]" value="{MANAGE_METADESC}" class="form-control"></td>
-						<td><input type="text" name="alias[{MANAGE_ID}]" value="{MANAGE_ALIAS}" class="form-control"></td>
+						<td class="align-middle"><a href="{MANAGE_TITLE_URL}" target="_blank">{MANAGE_ID}</a><input type="hidden" name="ids[]" value="{MANAGE_ID}"></td>
+						
+
+						<!-- IF {MANAGE_TITLE} -->
+						<td class="descr-column">
+							<textarea name="title[{MANAGE_ID}]" rows="5" maxlength="255" class="form-control">{MANAGE_TITLE}</textarea>
+						</td>
+						<!-- ENDIF -->						
+
+						<!-- IF {MANAGE_METATITLE} -->
+						<td class="descr-column">
+							<textarea name="metatitle[{MANAGE_ID}]" rows="5" maxlength="255" class="form-control">{MANAGE_METATITLE}</textarea>
+						</td>
+						<!-- ENDIF -->
+						
+						<!-- IF {MANAGE_METADESC} -->
+						<td class="descr-column">
+							<textarea name="metadesc[{MANAGE_ID}]" rows="5" maxlength="255" class="form-control">{MANAGE_METADESC}</textarea>
+						</td>
+						<!-- ENDIF -->
+
+						<!-- IF {MANAGE_ALIAS} -->
+						<td class="descr-column">
+							<textarea name="alias[{MANAGE_ID}]" rows="3" maxlength="255" class="form-control">{MANAGE_ALIAS}</textarea>
+						</td>
+						<!-- ENDIF -->
+						
 					</tr>
 					<!-- END: MANAGE_ROW -->
                     <!-- BEGIN: MANAGE_EMPTY -->
