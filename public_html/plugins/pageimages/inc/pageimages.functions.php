@@ -680,7 +680,7 @@ function cot_pageimages_page_info(int $pageId): ?array
     }
     if (!array_key_exists($pageId, $cache)) {
         $r = Cot::$db->query(
-            'SELECT page_cat, page_ownerid FROM ' . Cot::$db->pages . ' WHERE page_id = ?',
+            'SELECT page_cat, page_ownerid FROM ' . cot_pageimages_pages_table() . ' WHERE page_id = ?',
             [$pageId]
         )->fetch();
         $cache[$pageId] = $r ? ['cat' => (string) $r['page_cat'], 'owner' => (int) $r['page_ownerid']] : null;
@@ -747,7 +747,7 @@ function cot_pageimages_purge_cache(int $pageId): void
     }
     try {
         if ($byItem && function_exists('cot_page_url')) {
-            $r = Cot::$db->query('SELECT page_id, page_cat, page_alias FROM ' . Cot::$db->pages . ' WHERE page_id = ?', [$pageId])->fetch();
+            $r = Cot::$db->query('SELECT page_id, page_cat, page_alias FROM ' . cot_pageimages_pages_table() . ' WHERE page_id = ?', [$pageId])->fetch();
             if ($r) {
                 Cot::$cache->static->clearByUri(cot_page_url($r));
                 Cot::$cache->static->clearByUri(cot_url('page', ['c' => $r['page_cat']]));
@@ -1298,11 +1298,78 @@ function cot_pageimages_items_json(int $pageId, string $token = ''): array
 }
 
 /**
+ * Name of the "pages" table with the prefix.
+ * Cot::$db->pages exists only after the page module functions file has been loaded (it calls registerTable('pages')).
+ * The AJAX route (index.php?r=pageimages) does not load that file, so without this helper the property is empty and the
+ * query becomes "SELECT ... FROM  WHERE ..." (SQL error 1064 -> HTTP 500).
+ */
+function cot_pageimages_pages_table(): string
+{
+    static $table = '';
+    if ($table !== '') {
+        return $table;
+    }
+    // plain property read (works for a real property and for __get); "@" hides the warning for an unregistered table
+    $table = (string) @Cot::$db->pages;
+    if ($table === '') {
+        require_once cot_incfile('page', 'module');
+        $table = (string) @Cot::$db->pages;
+    }
+    if ($table === '') {
+        global $db_x; // last resort: the table prefix from config.php
+        $table = ((string) ($db_x ?? 'cot_')) . 'pages';
+    }
+
+    return $table;
+}
+
+/**
+ * URL of the AJAX endpoint: always the real entry script, root-relative (works with any URL rewriting,
+ * with or without <base href>, in a subfolder, www / non-www). Built by hand on purpose: cot_url('index', ...)
+ * depends on urls.dat and can drop "index.php", after which a relative "?r=..." is resolved against the
+ * current page URL and the upload request never reaches the router (the JS then shows "Network error").
+ */
+function cot_pageimages_endpoint(): string
+{
+    return (defined('COT_SITE_URI') ? COT_SITE_URI : '/') . 'index.php?r=pageimages';
+}
+
+/**
  * AJAX dispatcher, called from the "ajax" hook: index.php?r=pageimages&a=<action>
  * Actions: list (GET); upload, delete, primary, sort, caption (POST + CSRF token).
  * Scope: "pid" = page id, or pid=0 plus "draft" = token of the "add page" form.
  */
 function cot_pageimages_ajax(): never
+{
+    // Safety net: any exception or fatal error becomes a JSON answer (and a line in the PHP error log) instead of a
+    // blank HTTP 500, so the widget shows the reason. Technical details are shown to administrators only.
+    register_shutdown_function(static function (): void {
+        $e = error_get_last();
+        if ($e === null || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_RECOVERABLE_ERROR], true) || headers_sent()) {
+            return;
+        }
+        error_log('pageimages fatal: ' . $e['message'] . ' in ' . $e['file'] . ':' . $e['line']);
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        $detail = !empty(Cot::$usr['isadmin']) ? ' [' . $e['message'] . ' in ' . basename((string) $e['file']) . ':' . $e['line'] . ']' : '';
+        echo json_encode(['ok' => false, 'error' => 'internal', 'message' => cot_pageimages_msg('internal') . $detail], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    });
+    try {
+        cot_pageimages_ajax_run();
+    } catch (Throwable $e) {
+        error_log('pageimages ajax: ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+        $detail = !empty(Cot::$usr['isadmin']) ? ' [' . get_class($e) . ': ' . $e->getMessage() . ' in ' . basename($e->getFile()) . ':' . $e->getLine() . ']' : '';
+        cot_pageimages_json(['ok' => false, 'error' => 'internal', 'message' => cot_pageimages_msg('internal') . $detail], 500);
+    }
+}
+
+/**
+ * The AJAX dispatcher itself (see cot_pageimages_ajax()).
+ */
+function cot_pageimages_ajax_run(): never
 {
     $act = (string) cot_import('a', 'G', 'ALP');
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
@@ -1707,7 +1774,7 @@ function cot_pageimages_widget(int $pageId, string $draftToken = ''): string
 
     $exts = array_keys(cot_pageimages_formats()['whitelist']);
     $config = [
-        'endpoint' => cot_url('index', ['r' => 'pageimages'], '', true),
+        'endpoint' => cot_pageimages_endpoint(),
         'token' => (string) Cot::$sys['xk'],
         'pid' => $pageId,
         'draft' => $pageId === 0 ? $draftToken : '',
@@ -1889,7 +1956,7 @@ function cot_pageimages_tags(array $page): array
 function cot_pageimages_cleanup_orphans(int $limit = 500): int
 {
     $rows = Cot::$db->query(
-        'SELECT a.pim_id FROM ' . Cot::$db->pageimages . ' a LEFT JOIN ' . Cot::$db->pages
+        'SELECT a.pim_id FROM ' . Cot::$db->pageimages . ' a LEFT JOIN ' . cot_pageimages_pages_table()
         . ' p ON p.page_id = a.pim_pageid WHERE a.pim_pageid > 0 AND p.page_id IS NULL LIMIT ' . max(1, $limit)
     )->fetchAll(PDO::FETCH_COLUMN);
     $n = 0;
@@ -1951,7 +2018,7 @@ function cot_pageimages_attacher_scan(): array
 {
     $a = Cot::$db->attacher;
     $row = Cot::$db->query(
-        "SELECT COUNT(*) AS n, COUNT(DISTINCT x.att_item) AS p FROM $a x INNER JOIN " . Cot::$db->pages
+        "SELECT COUNT(*) AS n, COUNT(DISTINCT x.att_item) AS p FROM $a x INNER JOIN " . cot_pageimages_pages_table()
         . " pg ON pg.page_id = x.att_item WHERE x.att_area = 'page' AND x.att_img = 1"
     )->fetch();
     $all = (int) Cot::$db->query("SELECT COUNT(*) FROM $a WHERE att_area = 'page' AND att_img = 1")->fetchColumn();
@@ -2063,7 +2130,7 @@ function cot_pageimages_attacher_run(string $typeCode, array $cursor, int $budge
     $ci = (int) ($cursor['id'] ?? 0);
     $a = Cot::$db->attacher;
     $rows = Cot::$db->query(
-        "SELECT x.* FROM $a x INNER JOIN " . Cot::$db->pages . " pg ON pg.page_id = x.att_item
+        "SELECT x.* FROM $a x INNER JOIN " . cot_pageimages_pages_table() . " pg ON pg.page_id = x.att_item
          WHERE x.att_area = 'page' AND x.att_img = 1 AND (x.att_item > ? OR (x.att_item = ? AND (COALESCE(x.att_order, 0) > ?
                OR (COALESCE(x.att_order, 0) = ? AND x.att_id > ?))))
          ORDER BY x.att_item ASC, COALESCE(x.att_order, 0) ASC, x.att_id ASC LIMIT " . max(1, min(100, $limit)),

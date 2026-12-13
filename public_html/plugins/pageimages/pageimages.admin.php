@@ -200,7 +200,7 @@ if ($tab === 'recent') {
     // Latest uploads
     $pimWhere = $pimFilterPage > 0 ? ' WHERE a.pim_pageid = ' . $pimFilterPage : '';
     $pimRecent = Cot::$db->query(
-        'SELECT a.*, p.page_title, p.page_cat, p.page_alias, u.user_name FROM ' . Cot::$db->pageimages . ' a LEFT JOIN ' . Cot::$db->pages
+        'SELECT a.*, p.page_title, p.page_cat, p.page_alias, u.user_name FROM ' . Cot::$db->pageimages . ' a LEFT JOIN ' . cot_pageimages_pages_table()
         . ' p ON p.page_id = a.pim_pageid LEFT JOIN ' . Cot::$db->users . ' u ON u.user_id = a.pim_userid'
         . $pimWhere . ' ORDER BY a.pim_id DESC LIMIT 40'
     )->fetchAll();
@@ -249,7 +249,7 @@ if ($tab === 'import') {
     }
     $pimTt->assign([
             'IMP_CONFIG' => htmlspecialchars((string) json_encode([
-            'endpoint' => cot_url('index', ['r' => 'pageimages'], '', true),
+            'endpoint' => cot_pageimages_endpoint(),
             'token' => (string) Cot::$sys['xk'],
             'total' => (int) $pimScan['images'],
             'i18n' => $pimImpI18n,

@@ -81,6 +81,7 @@ $L['pageimages_err_rate'] = 'Слишком много загрузок. Пов�
 $L['pageimages_err_drafts'] = 'Слишком много несохранённых изображений. Сохраните форму или повторите позже.';
 $L['pageimages_err_busy'] = 'Сервер занят, повторите через несколько секунд.';
 $L['pageimages_err_save_failed'] = 'Не удалось сохранить изображение.';
+$L['pageimages_err_internal'] = 'Внутренняя ошибка сервера при обработке запроса.';
 $L['pageimages_err_bad_type'] = 'Неизвестный тип изображения.';
 $L['pageimages_err_not_found'] = 'Изображение не найдено.';
 $L['pageimages_err_bad_order'] = 'Некорректный порядок.';

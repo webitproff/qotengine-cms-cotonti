@@ -81,6 +81,7 @@ $L['pageimages_err_rate'] = 'Too many uploads. Try again later.';
 $L['pageimages_err_drafts'] = 'Too many unsaved images. Save the form or try later.';
 $L['pageimages_err_busy'] = 'The server is busy, try again in a moment.';
 $L['pageimages_err_save_failed'] = 'The image could not be saved.';
+$L['pageimages_err_internal'] = 'Internal server error while processing the request.';
 $L['pageimages_err_bad_type'] = 'Unknown image type.';
 $L['pageimages_err_not_found'] = 'Image not found.';
 $L['pageimages_err_bad_order'] = 'Invalid order.';
