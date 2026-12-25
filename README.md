@@ -13,6 +13,26 @@ Qotengine CMS - это стартовый набор для установки �
 
 **Qotengine CMS** is a continuation of the development of **[Cotonti CMF v.1](https://github.com/Cotonti/Cotonti)**, with a focus on compliance with modern requirements for website and application platforms, as well as the apps that run on them.
 
+
+___  
+> 
+> 
+> ### [Hosting that just works](https://beget.com/p1479352/hosting/virtual)  
+>   
+> **Dependable hosting for all your websites. Simple, hassle-free, and built to keep things running smoothly.**  
+> Get priority support with my projects when you sign up using my referral link.  
+>   
+>  <a href="https://beget.com/p1479352/hosting/virtual" rel="nofollow"><img width="57" height="57" alt="apple-touch-icon-57x57-precomposed" src="https://github.com/user-attachments/assets/24feef57-0fb1-4707-86e2-355c79af6e30" /></a>   
+>   
+>   
+> ### [Хостинг, который просто работает](https://beget.com/p1479352/hosting/virtual)  
+> **Готов для гарантированной работы любых ваших сайтов без танцев с бубном!**   
+>   Зарегистрируйтесь по моей ссылке и получите приоритетную поддержку при работе с моими разработками, и не только с ними.
+>   
+___ 
+
+
+
 ### In particular, the following has been done:
 
 - Plugins such as autoalias2, autocomplete, ratings, sitemap, etc. have been removed out of the box or will be removed in upcoming updates;
