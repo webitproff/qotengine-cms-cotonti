@@ -1,0 +1,13 @@
+
+`header.tpl`
+
+```
+<!-- IF {PHP|cot_plugin_active('invoice')} AND {PHP|cot_auth('plug', 'invoice', 'R')} -->
+<a href="{PHP|cot_url('plug', 'e=invoice')}" class="position-relative" title="{PHP.L.invoice_payments_title_nav_desc}">
+	<i class="fa-solid fa-money-bill-1-wave fa-xl"></i>
+	<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">
+		{HEADER_USER_INVOICE_COUNT}
+	</span>
+</a>
+<!-- ENDIF -->	
+```
