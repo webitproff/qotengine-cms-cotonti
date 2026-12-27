@@ -34,9 +34,14 @@ if (!usersauth_isImpersonating()) {
     return;
 }
 
-if (usersauth_isExpired()) {
+/* if (usersauth_isExpired()) {
     usersauth_return();
     cot_redirect();
+} */
+
+
+if (usersauth_isExpired()) {
+    cot_redirect(usersauth_returnUrl());
 }
 
 $targetName = htmlspecialchars(
